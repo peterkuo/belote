@@ -75,3 +75,9 @@ node -e "fetch('https://peterkuo.github.io/belote/version.js').then(r=>r.text())
   - 繁中：「法國國民第一 4 人 2v2 搭檔 32 張貝洛特撲克，含經典與 Coinche 競叫加倍雙流派、精確 162 分制、強制超將、Belote-Rebelote、Lv.1–6 AI（殘局精算）與 SRA 加密連線。」
   - 英文：「France’s #1 4-player 2v2 32-card Belote & Coinche with exact 162-pt scoring, mandatory overtrump, Belote-Rebelote, Lv.1–6 AI with exact solver, and SRA P2P.」
 - 待總控窗口於冷卻期結束後執行上方一鍵補發布指令，並同步收錄至 `webApps` 與 `webApps.html`。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/belote](https://github.com/peterkuo/belote)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/belote/](https://peterkuo.github.io/belote/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `a6d609db40fcbe9e5dc028cd324091abfd5df35d`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
