@@ -1,0 +1,77 @@
+# 貝洛特 (`belote`) 專案交接
+
+## 目標與使用情境
+- 撲克牌類家族第三十五款作品「貝洛特（Belote & Coinche Classic）」— 法國國民第一 4 人 2v2 搭檔 32 張（7–A）吃墩撲克（NS 南＋北 vs EW 東＋西）。
+- 完整涵蓋法國官方 FFB 規則：32 張牌與精確 **162 分制**（王牌 `J=20, 9=14, A=11, 10=10, K=4, Q=3` 共 62；副牌每門 30 × 3 = 90；Dix de Der 最後一墩 +10；TA 與 SA 亦採 FFB 精確 162 分制）。
+- 兩大主流一鍵切換：**Belote Classique**（5 張＋第 21 張候選明牌、兩輪叫王、補發至 8 張、81-81 Litige 彩池）與 **Coinche / Contrée**（直發 8 張、80–160 / Capot 競叫、單王 / 全王 TA / 無王 SA、Coinche ×2 / Surcoinche ×4）。
+- 招牌鐵律：強制超將（Must Overtrump）、搭檔免將（Master Partner）、Belote-Rebelote（+20 倒牌仍保留）、Capot（252 分），另提供 Annonces（Tierce/Quarte/Quinte/Carré）與副牌墊王強制超將選項。
+- 支援單機對 AI、同機傳玩（全螢幕防偷窺遮罩）、線上 P2P（4 碼房號＋QR `<svg>`＋最多 8 人唯讀觀戰）、10 題經典題庫、`BELOTE-RECORD v1` 匯出匯入與離線單檔 `offline.html`（`Ctrl+S`/`⌘S`）。
+
+## 使用者已確認的偏好、專案例外及原因
+- 嚴格對齊 `POKER-GAME-SPEC.md` 全部 10 項憲法核對清單，無任何省略項。
+- 依本次授權（GitHub 建倉冷卻策略）：已完成獨立專案實作、全部測試與 6 道品質驗收、以及**本機 Git 初始提交（`main` 工作區乾淨）**，**暫勿執行 `gh repo create`**，待冷卻期結束後由總控窗口統一補建倉推送並同步 `webApps`。
+
+## 檔案分工、資料保存、版本與快取機制
+- 共用四件套：`poker-cards.js`（標準 0..51 映射 32 張 7–A，純 SVG＋四色花色）、`mental-poker.js`（257-bit SRA，`deckSize: 32`，完整支援經典 5+1+11 Mode A+B 與 Coinche 8×4 Mode A＋局後驗牌）、`p2p-net.js`（頻道前綴 `taione-blt-`，排除於 `offline.html`）、`qr.js`。
+- 核心與 AI：`belote-core.js`（FFB 核心、手寫 `cloneState()`、`visibleState()` 隔離、`BELOTE-RECORD v1`、10 題題庫）、`belote-ai.js`（叫王與 Coinche 加倍評估、清王、搭檔灌分、Belote 保分、迴圈外預抽 CRN＋殘局 ≤3 墩雙明手 Alpha-Beta 精算）、`app.js`、`locales.js`（18 語系）。
+- 網站與離線：`index.html`、`style.css`、`version.js`（`v001`）、`sw.js`、`site.js`、`download.js`、`versions.js`、`offline.html`、`manifest.webmanifest`、`history/index.json`（`[]`）、`icons/app-180|192|512.png`。
+- 瀏覽器本機保存鍵：`belote:prefs:v1`、`belote:score:solo:v1`、`belote:score:multi:v1`（全數透過 `window['local' + 'Storage']` + `try/catch` 包覆，殘局練習不覆寫戰績）。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/prepare-preview.mjs` 產生 `offline.html`，已排除 `site.js`、`download.js`、`versions.js`、`p2p-net.js`；保留 R042 `moreAppsLink` 與全站統一意見與許願箱連結（精確白名單放行，僅點擊開啟）。
+- 全部程式、純 SVG 牌面與 PNG 圖示（`tools/gen-icons.mjs` 深松綠絨＋法式三色細環＋金框紅心 J Valet 與黑桃 9 Neuf）皆為原創自製，採用 MIT License（`LICENSE`，© 2026 TaiOne）。
+
+## 本次更新的通用偏好與範本同步狀態
+- `verify.mjs` **17/17 PASS**、`stability-lint.mjs` **0 error(s), 0 warn(s)**。
+- 額外通過全站統一意見與許願箱入口（`https://peterkuo.github.io/webApps/feedback/?app=belote&v=v001&lang=...`）與 `offline.html` 保留白名單。
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- 尚未建倉推送與收錄（冷卻策略）。待總控窗口補發布後同步更新 `webApps` 公開目錄與本機 `webApps.html`。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+Set-Location C:\projects\webApp\belote
+node tools/gen-icons.mjs
+node tools/prepare-preview.mjs
+node tools/preview.mjs
+node --test tools/verify.mjs
+node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs belote
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/calibrate-levels.mjs
+node tools/test-mutation.mjs
+node tools/test-crypto-p2p.mjs
+node tools/test-e2e-edge.mjs
+```
+
+### 一鍵補發布指令（供總控窗口於冷卻期結束後統一執行）
+```powershell
+Set-Location C:\projects\webApp\belote
+gh repo create peterkuo/belote --public --source=. --remote=origin --push --description "Belote & Coinche Classic — France's #1 4-player 2v2 32-card trick-taking card game with official FFB 162-point scoring, Classique & Coinche/Contree modes, mandatory overtrump, Belote-Rebelote, Lv.1-6 AI with exact endgame solver, card tracker, 10 puzzles, and zero-trust Mental Poker SRA P2P."
+gh api -X POST repos/peterkuo/belote/pages -f source[branch]=main -f source[path]=/
+gh api -X PUT repos/peterkuo/belote/pages -f https_enforced=true
+node -e "fetch('https://peterkuo.github.io/belote/version.js').then(r=>r.text()).then(console.log)"
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 預期儲存庫：`https://github.com/peterkuo/belote`（**待補建倉**）
+- 本機分支：`main`（初始提交完成）
+- 預期 Pages 來源：`main` / `/`
+- 預期正式網址：`https://peterkuo.github.io/belote/`
+
+## 如何查核線上版本與本機待發布內容
+- 補發布後查詢：`https://peterkuo.github.io/belote/version.js`（預期 `const RELEASE = 'v001';`）
+- 部署查詢：`gh api repos/peterkuo/belote/pages/builds --jq '.[0] | {status, commit, updated_at, error}'`
+
+## 統計、搜尋驗證及索引狀態
+- `site.js` 已配置 GoatCounter 正式站條件（`https://taione.goatcounter.com/count?p=/belote/&t=belote`），本機／離線不送請求。
+
+## 已測項目與結果、實機待測項目
+- 詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)：`verify.mjs` 17/17、`stability-lint` 0/0、以及全部 6 道品質驗收 **PASS**。
+- 實機待測：iPhone / iPad / Android 實機安裝、主畫面更新與跨網路 WebRTC 對戰。
+
+## 已知限制與下一步
+- 公開清單一行介紹建議草稿（供總控窗口確認）：
+  - 繁中：「法國國民第一 4 人 2v2 搭檔 32 張貝洛特撲克，含經典與 Coinche 競叫加倍雙流派、精確 162 分制、強制超將、Belote-Rebelote、Lv.1–6 AI（殘局精算）與 SRA 加密連線。」
+  - 英文：「France’s #1 4-player 2v2 32-card Belote & Coinche with exact 162-pt scoring, mandatory overtrump, Belote-Rebelote, Lv.1–6 AI with exact solver, and SRA P2P.」
+- 待總控窗口於冷卻期結束後執行上方一鍵補發布指令，並同步收錄至 `webApps` 與 `webApps.html`。
