@@ -215,6 +215,7 @@ html[data-felt="linen"] .seat-tag { color: #6e4e00; }
 }
 .s-badge.dealer { background: #6b4e16; border: 1px solid #f2cb72; color: #fff2cc; }
 .s-badge.belote { background: #7a5410; border: 1px solid #f8da7c; color: #fff4c4; }
+.s-badge.annonce { background: #214e3a; border: 1px solid #7bd4a8; color: #e2faec; }
 .s-badge.void { background: rgba(0, 0, 0, 0.56); color: #f0d7a0; }
 .seat-backs { display: flex; justify-content: center; height: 18px; }
 .pcard-mini-back {
@@ -518,6 +519,7 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
 .modal-actions.wrap { flex-wrap: wrap; justify-content: center; }
 
 .form-section { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 7px; }
+.mode-quick-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .form-section:first-child { border-top: 0; padding-top: 0; }
 .form-section h3 { margin: 0; font-size: 0.88rem; }
 .seg-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
@@ -590,15 +592,15 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
 
 /* Mobile Portrait & Narrow Viewports (<= 959px) — 4 lightweight tabs, 0px horizontal overflow */
 @media (max-width: 959px) {
-  .topbar { padding: 4px 8px 5px; gap: 4px; flex-wrap: nowrap; }
-  .brand-row { gap: 5px; }
-  .app-title { font-size: 0.88rem; }
+  .topbar { padding: 4px 8px 5px; gap: 6px; flex-wrap: nowrap; }
+  .brand-row { flex: 1 1 auto; min-width: 0; gap: 6px; overflow: hidden; }
+  .app-title { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .mode-badge { display: none; }
-  .version-tag { font-size: 0.63rem; }
-  .top-controls { gap: 4px; }
-  .level-select { min-width: 52px; height: 32px; font-size: 0.74rem; padding: 0 3px; }
-  .lang-select { min-width: 7.4rem; height: 32px; font-size: 0.74rem; padding: 0 3px; }
-  .icon-btn { width: 32px; height: 32px; min-width: 32px; }
+  .version-tag { font-size: 0.68rem; flex-shrink: 0; }
+  .top-controls { gap: 4px; flex-shrink: 0; }
+  .level-select { min-width: 58px; height: 44px; font-size: 0.78rem; padding: 0 5px; }
+  .lang-select { min-width: 7.4rem; height: 44px; font-size: 0.8rem; padding: 0 6px; }
+  .icon-btn { width: 44px; height: 44px; min-width: 44px; }
 
   .workspace { display: flex; flex-direction: column; padding: 4px 6px 4px; gap: 0; }
   .pane-table, .pane-side { flex: 1; min-height: 0; width: 100%; }
@@ -617,7 +619,7 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
   .workspace[data-tab="eval"] .panel-tracker,
   .workspace[data-tab="eval"] .panel-record { display: none; }
 
-  .table-felt { padding: 6px 6px 7px; border-radius: 12px; gap: 3px; }
+  .table-felt { padding: 5px 6px 6px; border-radius: 12px; gap: 3px; }
   .table-meta-bar { font-size: 0.63rem; gap: 3px; }
   .rule-tag, .trump-tag, .belote-tag, .litige-tag, .crypto-badge, .host-ai-badge { padding: 1px 5px; }
   .table-mid { grid-template-columns: minmax(64px, 84px) minmax(0, 1fr) minmax(64px, 84px); gap: 3px; }
@@ -625,26 +627,26 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
   .seat-role { display: none; }
   .seat-chip { padding: 2px 5px; gap: 3px; font-size: 0.64rem; }
   .pcard-mini-back { width: 9px; height: 13px; margin-left: -4px; }
-  .trick-compass { grid-template-columns: 44px 44px 44px; grid-template-rows: 62px 62px; gap: 3px 6px; }
-  .tc-slot, .tc-slot svg.pcard-svg { width: 44px; height: 62px; }
-  .center-arena { min-height: 132px; }
+  .trick-compass { grid-template-columns: 44px 44px 44px; grid-template-rows: 58px 58px; gap: 2px 6px; }
+  .tc-slot, .tc-slot svg.pcard-svg { width: 44px; height: 58px; }
+  .center-arena { min-height: 118px; padding: 4px; }
   .action-panel { padding: 5px 6px; }
-  .call-btn { height: 32px; font-size: 0.74rem; padding: 0 7px; }
-  .coinche-select { height: 32px; min-width: 62px; font-size: 0.74rem; }
+  .call-btn { min-height: 44px; height: 44px; font-size: 0.78rem; padding: 0 10px; }
+  .coinche-select { height: 44px; min-width: 68px; font-size: 0.78rem; }
 
   /* 8-card Belote hand fits generously on 390px with zero horizontal overflow */
-  .player-hand { min-height: 96px; padding: 10px 4px 6px; justify-content: flex-start; }
-  .card-btn { width: 58px; height: 82px; flex: 0 0 58px; margin-left: -13px; }
+  .player-hand { min-height: 88px; padding: 8px 4px 4px; justify-content: flex-start; }
+  .card-btn { width: 58px; height: 80px; flex: 0 0 58px; margin-left: -13px; }
   .card-btn:first-child { margin-left: auto; }
   .card-btn:last-child { margin-right: auto; }
-  .hand-actions { gap: 4px; }
-  .act-btn { height: 34px; min-height: 34px; padding: 0 9px; font-size: 0.75rem; }
+  .hand-actions { gap: 6px; }
+  .act-btn { height: 44px; min-height: 44px; padding: 0 12px; font-size: 0.8rem; }
 
-  .mobile-quick-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }
+  .mobile-quick-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
   .mq-btn {
-    height: 30px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
-    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.69rem; font-weight: 700;
-    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px;
+    height: 44px; min-height: 44px; min-width: 0; border-radius: 8px; border: 1px solid var(--felt-border);
+    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.76rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px;
   }
 
   .mobile-tabs {
@@ -653,8 +655,8 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
     padding: 3px 4px; gap: 4px; flex-shrink: 0;
   }
   .tab-btn {
-    height: 38px; min-width: 0; border: 0; border-radius: 8px;
-    background: transparent; color: var(--muted); font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    height: 44px; min-height: 44px; min-width: 0; border: 0; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
   }
   .tab-btn.active { background: var(--accent); color: var(--accent-ink); }
   .dm-cell { height: 24px; font-size: 0.63rem; }
@@ -673,11 +675,10 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Belote &amp; Coinche Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -708,7 +709,7 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
             <span id="progressLabel" class="progress-label">NS / 82</span>
             <div class="progress-track" aria-hidden="true">
               <div id="progressFill" class="progress-fill" style="width:0%"></div>
-              <span class="progress-mark m82" title="82"></span>
+              <span id="progressMark" class="progress-mark m82" title="82"></span>
             </div>
             <span id="progressPts" class="progress-pts" dir="ltr">NS 0 · EW 0</span>
           </div>
@@ -833,14 +834,12 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
               <button id="actionBtn" type="button" class="act-btn primary" data-text="play">Play</button>
               <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
               <button id="sortBtn" type="button" class="act-btn" data-text="sortSuit">By Suit</button>
-              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
             </div>
 
             <!-- Compact Mobile Quick Strip -->
             <div class="mobile-quick-strip" aria-label="Quick controls">
               <button id="mqUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
               <button id="mqEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
-              <button id="mqNewBtn" type="button" class="mq-btn" data-text="newRound">↺ New</button>
               <button id="mqModeBtn" type="button" class="mq-btn" data-text="modeMenu">☰ Mode</button>
             </div>
           </div>
@@ -976,6 +975,16 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
     </div>
   </dialog>
 
+  <!-- Confirm New Round Dialog (Anti-misclick guard) -->
+  <dialog id="confirmNewDialog" class="modal-dialog" aria-labelledby="confirmNewTitle">
+    <h2 id="confirmNewTitle" data-text="confirmNewTitle">Start a new round?</h2>
+    <p id="confirmNewDesc" data-text="confirmNewDesc">Current round progress and accumulated match scores will be cleared.</p>
+    <div class="modal-actions">
+      <button id="confirmNewOkBtn" type="button" class="act-btn primary" data-text="confirmNewOk">Restart</button>
+      <button type="button" class="act-btn" data-close="confirmNewDialog" data-text="cancel">Cancel</button>
+    </div>
+  </dialog>
+
   <!-- Mode / Variants / Seats / Online P2P Dialog -->
   <dialog id="modeDialog" class="modal-dialog wide" aria-labelledby="modeDialogTitle">
     <div class="dialog-head">
@@ -983,6 +992,10 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
       <button type="button" class="icon-btn dialog-close" data-close="modeDialog" aria-label="Close">×</button>
     </div>
     <div class="dialog-scroll">
+      <div class="mode-quick-bar">
+        <button id="modePuzzleBtn" type="button" class="act-btn" data-text="puzzles">Puzzles</button>
+        <button id="modeNewRoundBtn" type="button" class="act-btn" data-text="newRound">↺ New</button>
+      </div>
       <div class="form-section">
         <h3 data-text="playMode">Play Mode</h3>
         <div class="seg-row" id="modeSegRow">
@@ -1126,6 +1139,9 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
       <section class="help-pref">
         <h3 data-text="appearance">Appearance</h3>
         <div class="rules-grid">
+          <label class="field-check"><span data-text="language">Language</span>
+            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+          </label>
           <label class="field-check"><span data-text="feltTheme">Table felt</span>
             <select id="helpFeltSelect" class="ctrl-select">
               <option value="pine" data-text="feltPine">Pine Green</option>
@@ -1174,7 +1190,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
-        <a id="feedbackLink" class="more-apps-link feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=belote&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / Suggest / Wishlist</a>
+        <a id="feedbackLink" class="more-apps-link feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=belote&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / Suggest / Wishlist</a>
       </footer>
     </div>
   </dialog>
@@ -1194,7 +1210,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1302,7 +1318,7 @@ const _baseEn = {
   "assistOff": "Off",
   "assistAll": "All players",
   "assistSeat0": "South only",
-  "p2pCryptoNote": "Zero-trust Mental Poker SRA encryption (32 cards). AI seats run transparently on the host device.",
+  "p2pCryptoNote": "Host-dealt 257-bit SRA Mental Poker (32 cards) with post-round proof verification. AI seats run transparently on the host device.",
   "createRoom": "Create Room",
   "joinRoom": "Join",
   "spectate": "Spectate",
@@ -1402,6 +1418,16 @@ const _baseEn = {
   "resetDone": "Scores reset",
   "selectCardFirst": "Select a legal card first.",
   "illegalCard": "Illegal move — obey follow-suit & mandatory overtrump.",
+  "illegalBid": "Bid must be higher than the current contract.",
+  "confirmNewTitle": "Start a new round?",
+  "confirmNewDesc": "Current round progress and accumulated match scores will be cleared.",
+  "confirmNewOk": "Restart",
+  "annonceTierce": "Tierce",
+  "annonceQuarte": "Quarte",
+  "annonceQuinte": "Quinte",
+  "annonceCarre": "Carré",
+  "annonceSummary": "Annonces",
+  "logChoose": "Choose",
   "noHintNow": "No move needed right now.",
   "evalAutoSwitched": "Opened ◎ Eval panel",
   "pz1Title": "1. Classic Take (J + 9)",
@@ -1473,7 +1499,7 @@ const _overrides = {
     "evalPrompt": "開啟「◎ 評估」查看推薦叫王／Coinche、強制超將限制與各合法牌期望得分差。",
     "tapReveal": "點擊掀開手牌", "undoRequestTitle": "悔棋請求", "accept": "同意", "decline": "拒絕",
     "playMode": "對戰模式", "assistPolicy": "電腦輔助", "assistOff": "關閉", "assistAll": "全員", "assistSeat0": "僅南家",
-    "p2pCryptoNote": "零信任 Mental Poker SRA 257-bit 加密（32 張）。AI 座位由房主端透明代算。",
+    "p2pCryptoNote": "房主公正 257-bit SRA 洗牌（32 張）並附局後驗牌證明。AI 座位由房主端透明代算。",
     "createRoom": "建立房間", "joinRoom": "加入", "spectate": "觀戰", "transportLabel": "連線方式",
     "transportWebrtc": "WebRTC（PeerJS 雲端）", "transportLocal": "同瀏覽器多分頁測試", "leaveToAi": "離開並交給 AI", "disconnect": "關閉房間",
     "ruleVariants": "變體規則", "presetClassique": "經典貝洛特", "presetCoinche": "Coinche 競叫", "presetAnnonces": "+ 牌型宣告",
@@ -1509,6 +1535,10 @@ const _overrides = {
     "p2pUnavailableOffline": "離線單檔 HTML 不支援線上 P2P。", "enterRoomCode": "請輸入 4 碼房號。",
     "recordCopied": "已複製牌譜", "assistDenied": "此牌桌政策已關閉電腦輔助。", "resetDone": "戰績已歸零",
     "selectCardFirst": "請先點選一張合法牌。", "illegalCard": "不合法出牌——請遵守跟花與強制超將規則。",
+    "illegalBid": "叫分必須高於目前最高叫品。",
+    "confirmNewTitle": "確定要重開新一局嗎？", "confirmNewDesc": "目前牌局進度與累計比分將會清空重算。", "confirmNewOk": "確認重開",
+    "annonceTierce": "Tierce 順子3", "annonceQuarte": "Quarte 順子4", "annonceQuinte": "Quinte 順子5", "annonceCarre": "Carré 四條",
+    "annonceSummary": "開局宣告", "logChoose": "選王",
     "noHintNow": "目前無須出牌。", "evalAutoSwitched": "已切換至「◎ 評估」分頁",
     "shareDescDefault": "分享貝洛特撲克，或掃描 QR Code 開啟。", "shareDescRoom": "加入房間 {code}（最多 8 人唯讀觀戰）。",
     "shareDescPuzzle": "挑戰這題貝洛特經典殘局。", "shareDescResult": "戰績摘要 — {detail}",
@@ -4986,7 +5016,9 @@ if (typeof module !== 'undefined' && module.exports) {
 
   let playMode = 'solo'; // 'solo' | 'local' | 'p2p'
   let seatKinds = ['human', 'ai', 'ai', 'ai'];
-  let seatLevels = [6, 6, 6, 6];
+  let seatLevels = [prefs.level, prefs.level, prefs.level, prefs.level];
+  let draftPlayMode = playMode;
+  let draftSeatKinds = seatKinds.slice();
   let viewerSeat = 0;
   let state = null;
   let undoStack = [];
@@ -5170,17 +5202,22 @@ if (typeof module !== 'undefined' && module.exports) {
     const prevLitige = keepScores && state && state.matchWinner == null ? state.litigePool : 0;
     const nextRoundNum = keepScores && state && state.matchWinner == null ? (state.roundNumber + 1) : 1;
 
+    if (playMode === 'local' && !isHumanSeat(viewerSeat)) {
+      const firstHuman = seatKinds.findIndex(k => k === 'human');
+      viewerSeat = firstHuman >= 0 ? firstHuman : 0;
+    }
+
     if (playMode === 'p2p' && p2p && p2pRole === 'host') {
-      // Run zero-trust 32-card SRA Mental Poker protocol!
+      // Run 32-card SRA Mental Poker protocol and map 0..31 indices to Belote 7-A card IDs!
       const pids = ['S0', 'S1', 'S2', 'S3'];
-      const proto = MP.runFullProtocol(pids, { deckSize: 32, handSize: 5 });
-      let deck = [];
+      const deckMap = BC.buildDeck();
       if (prefs.rules.variant === 'classique') {
+        const proto = MP.runFullProtocol(pids, { deckSize: 32, handSize: 5 });
         const dealt = proto.dealHands();
         const rem = [];
         let card;
-        while ((card = proto.flipNextPublicCard()) !== null) rem.push(card.card);
-        const hands = pids.map(pid => dealt[pid]);
+        while ((card = proto.flipNextPublicCard()) !== null) rem.push(deckMap[card.card]);
+        const hands = pids.map(pid => dealt[pid].map(idx => deckMap[idx]));
         const candidateCard = rem[0];
         const stock = rem.slice(1);
         activeSraProof = proto.buildProofBundle();
@@ -5195,12 +5232,11 @@ if (typeof module !== 'undefined' && module.exports) {
         activeSraProof = p2.buildProofBundle();
         state = BC.createGameState({
           rules: prefs.rules, dealer: nextDealer,
-          hands: pids.map(pid => dealt[pid]), stock: [], candidateCard: null,
+          hands: pids.map(pid => dealt[pid].map(idx => deckMap[idx])), stock: [], candidateCard: null,
           scores: prevScores, litigePool: prevLitige, roundNumber: nextRoundNum,
           cryptoVerified: false
         });
       }
-      void deck;
       broadcastStateSync();
     } else {
       activeSraProof = null;
@@ -5242,6 +5278,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     if (playMode === 'local') {
       if (isHumanSeat(state.turn)) return state.turn;
+      if (isHumanSeat(viewerSeat)) return viewerSeat;
       const firstHuman = seatKinds.findIndex(k => k === 'human');
       return firstHuman >= 0 ? firstHuman : 0;
     }
@@ -5429,11 +5466,28 @@ if (typeof module !== 'undefined' && module.exports) {
     const target = state.contract && state.contract.variant === 'coinche' ? state.contract.bidValue : 82;
     const denom = target >= 250 ? 252 : 162;
     const pct = Math.max(0, Math.min(100, (nsRaw / denom) * 100));
-    $('progressLabel').textContent = 'NS ' + nsRaw + ' / ' + target;
+    $('progressLabel').textContent = 'NS ' + nsRaw + ' / ' + (target >= 250 ? 'Capot' : target);
     const fill = $('progressFill');
     fill.style.width = pct.toFixed(1) + '%';
     fill.classList.toggle('danger', nsRaw < ewRaw && (state.tricks.length >= 4));
+    const mark = $('progressMark');
+    if (mark) {
+      if (target >= 250) {
+        mark.hidden = true;
+      } else {
+        mark.hidden = false;
+        mark.style.left = Math.max(0, Math.min(100, (target / denom) * 100)).toFixed(1) + '%';
+        mark.title = String(target);
+      }
+    }
     $('progressPts').textContent = 'NS ' + nsRaw + ' · EW ' + ewRaw;
+  }
+
+  function formatAnnonceLabel(ann) {
+    if (!ann) return '';
+    const map = { tierce: 'annonceTierce', quarte: 'annonceQuarte', quinte: 'annonceQuinte', carre: 'annonceCarre' };
+    const name = t(map[ann.kind] || 'annonceTierce');
+    return name + ' +' + (ann.total || ann.value);
   }
 
   function renderSeats() {
@@ -5464,6 +5518,12 @@ if (typeof module !== 'undefined' && module.exports) {
           const b = document.createElement('span');
           b.className = 's-badge belote';
           b.textContent = t('tagBelote');
+          badges.append(b);
+        }
+        if (state.rules.allowAnnonces && state.annonceResolved && state.annonceWinnerTeam === (absSeat & 1) && state.annonces && state.annonces[absSeat]) {
+          const b = document.createElement('span');
+          b.className = 's-badge annonce';
+          b.textContent = formatAnnonceLabel(state.annonces[absSeat]);
           badges.append(b);
         }
         const vs = state.voidSuits[absSeat] || [];
@@ -5585,6 +5645,20 @@ if (typeof module !== 'undefined' && module.exports) {
       const canBid = legal.some(b => b.action === 'bid');
       const canCoinche = legal.some(b => b.action === 'coinche');
       const canSur = legal.some(b => b.action === 'surcoinche');
+      const valSel = $('coincheValSelect');
+      if (valSel) {
+        const minVal = hb ? hb.value + 10 : 80;
+        let firstEnabled = null;
+        for (const opt of valSel.options) {
+          const v = Number(opt.value);
+          const ok = canBid && (v >= minVal || (v === 250 && hb && hb.value < 250));
+          opt.disabled = !ok;
+          if (ok && firstEnabled == null) firstEnabled = opt.value;
+        }
+        if (firstEnabled != null && valSel.selectedOptions[0]?.disabled) {
+          valSel.value = firstEnabled;
+        }
+      }
       $('coincheBidBtn').disabled = !canBid;
       $('coincheValSelect').disabled = !canBid;
       $('coincheSuitSelect').disabled = !canBid;
@@ -5682,22 +5756,22 @@ if (typeof module !== 'undefined' && module.exports) {
 
     const actBtn = $('actionBtn');
     const hintBtn = $('hintBtn');
-    const clrBtn = $('clearSelBtn');
     if (!state) return;
 
     if (state.phase === 'roundEnd' || state.phase === 'redeal') {
+      actBtn.hidden = false;
       actBtn.disabled = false;
       actBtn.textContent = viewingReplay ? t('viewResult') : t('nextRound');
       hintBtn.disabled = true;
-      clrBtn.disabled = true;
       return;
     }
     const vSeat = activeViewerSeat();
     const isMyTurn = state.turn === vSeat && isHumanSeat(vSeat) && p2pRole !== 'spectator';
+    const isBidding = state.phase === 'bid1' || state.phase === 'bid2' || state.phase === 'coincheBid';
+    actBtn.hidden = isBidding;
     actBtn.textContent = t('play');
     actBtn.disabled = !(isMyTurn && state.phase === 'play');
     hintBtn.disabled = !isMyTurn;
-    clrBtn.disabled = selectedCard == null;
   }
 
   function renderScoreboard() {
@@ -5816,13 +5890,21 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
+  function formatMoveLogLine(line) {
+    return String(line)
+      .replace(/\bS([0-3]):/g, (_, s) => activeSeatName(Number(s)) + ':')
+      .replace(/\bPrendre\b/g, t('takeTrump'))
+      .replace(/\bChoose\b/g, t('logChoose'))
+      .replace(/\bPass\b/g, t('passCall'));
+  }
+
   function renderRecord() {
     const log = $('moveLog');
     if (!log || !state) return;
     log.replaceChildren();
     for (const line of state.moveLog) {
       const li = document.createElement('li');
-      li.textContent = line;
+      li.textContent = formatMoveLogLine(line);
       log.append(li);
     }
   }
@@ -5911,9 +5993,19 @@ if (typeof module !== 'undefined' && module.exports) {
     cr.hidden = !state.cryptoVerified;
     if (state.cryptoVerified) cr.textContent = t('cryptoVerified');
 
-    $('resultBreakdown').textContent =
+    let breakdown =
       'NS: ' + out.rawPoints[0] + (out.belotePoints[0] ? ' +B' + out.belotePoints[0] : '') + (out.annoncePoints[0] ? ' +A' + out.annoncePoints[0] : '') +
       '  |  EW: ' + out.rawPoints[1] + (out.belotePoints[1] ? ' +B' + out.belotePoints[1] : '') + (out.annoncePoints[1] ? ' +A' + out.annoncePoints[1] : '');
+    if (state.rules.allowAnnonces && state.annonceResolved && state.annonceWinnerTeam != null && state.annonces) {
+      const parts = [];
+      for (let s = 0; s < 4; s++) {
+        if ((s & 1) === state.annonceWinnerTeam && state.annonces[s]) {
+          parts.push(activeSeatName(s) + ' ' + formatAnnonceLabel(state.annonces[s]));
+        }
+      }
+      if (parts.length) breakdown += '  ·  ' + t('annonceSummary') + ': ' + parts.join(', ');
+    }
+    $('resultBreakdown').textContent = breakdown;
 
     const scBox = $('resultScores');
     scBox.replaceChildren();
@@ -5979,8 +6071,8 @@ if (typeof module !== 'undefined' && module.exports) {
         o.value = val; o.textContent = text;
         sel.append(o);
       }
-      sel.value = seatKinds[s];
-      sel.onchange = () => { seatKinds[s] = sel.value; };
+      sel.value = draftSeatKinds[s];
+      sel.onchange = () => { draftSeatKinds[s] = sel.value; };
       row.append(lbl, sel);
       box.append(row);
     }
@@ -6184,7 +6276,6 @@ if (typeof module !== 'undefined' && module.exports) {
       $('sortBtn').textContent = t(prefs.sortMode === 'rank' ? 'sortRank' : 'sortSuit');
       renderHand();
     };
-    $('clearSelBtn').onclick = () => { selectedCard = null; hintedCard = null; renderHand(); renderActionButtons(); };
 
     // Coinche controls
     $('coincheBidBtn').onclick = () => {
@@ -6194,12 +6285,26 @@ if (typeof module !== 'undefined' && module.exports) {
       const trumpSuit = type === 'suit' ? Number(suitVal) : null;
       const bid = { action: 'bid', value: val, type, trumpSuit };
       const legal = BC.getLegalBids(state, state.turn);
-      if (!legal.some(b => b.action === 'bid' && b.value === val)) { showToast(t('illegalCard')); return; }
+      if (!legal.some(b => b.action === 'bid' && b.value === val)) { showToast(t('illegalBid')); return; }
       performBid(state.turn, bid);
     };
     $('coinchePassBtn').onclick = () => performBid(state.turn, { action: 'pass' });
     $('coincheDoubleBtn').onclick = () => performBid(state.turn, { action: 'coinche' });
     $('surcoincheBtn').onclick = () => performBid(state.turn, { action: 'surcoinche' });
+
+    const requestNewRound = () => {
+      const hasProgress = state && state.phase !== 'roundEnd' && state.phase !== 'redeal' &&
+        (state.tricks.length > 0 || state.currentTrick.length > 0 || state.scores[0] > 0 || state.scores[1] > 0 || undoStack.length > 0);
+      if (hasProgress) {
+        const dlg = $('confirmNewDialog');
+        if (dlg && !dlg.open) { dlg.showModal(); return; }
+      }
+      startNewRound(false);
+    };
+    $('confirmNewOkBtn').onclick = () => {
+      $('confirmNewDialog').close();
+      startNewRound(false);
+    };
 
     // Toolbar & mobile quick strip
     const toggleEval = () => {
@@ -6219,10 +6324,11 @@ if (typeof module !== 'undefined' && module.exports) {
     $('undoBtn').onclick = doUndo;
     $('mqUndoBtn').onclick = doUndo;
     $('redoBtn').onclick = doForward;
-    $('newRoundBtn').onclick = () => startNewRound(false);
-    $('mqNewBtn').onclick = () => startNewRound(false);
+    $('newRoundBtn').onclick = requestNewRound;
 
     const openMode = () => {
+      draftPlayMode = playMode;
+      draftSeatKinds = seatKinds.slice();
       $('rVariant').value = prefs.rules.variant;
       $('rTargetScore').value = String(prefs.rules.targetScore);
       $('rAllowAnnonces').checked = prefs.rules.allowAnnonces;
@@ -6230,23 +6336,25 @@ if (typeof module !== 'undefined' && module.exports) {
       $('feltSelect').value = prefs.felt;
       $('fourColorToggle').checked = prefs.fourColor;
       $('assistPolicySelect').value = prefs.assistPolicy;
-      document.querySelectorAll('#modeSegRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === playMode));
-      $('p2pLobbyBox').hidden = playMode !== 'p2p';
+      document.querySelectorAll('#modeSegRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === draftPlayMode));
+      $('p2pLobbyBox').hidden = draftPlayMode !== 'p2p';
       renderSeatConfigs();
       $('modeDialog').showModal();
     };
     $('modeBtn').onclick = openMode;
     $('mqModeBtn').onclick = openMode;
+    $('modePuzzleBtn').onclick = () => { $('modeDialog').close(); openPuzzleDialog(); };
+    $('modeNewRoundBtn').onclick = () => { $('modeDialog').close(); requestNewRound(); };
 
     document.querySelectorAll('#modeSegRow .seg-btn').forEach(btn => {
       btn.onclick = () => {
         const m = btn.dataset.mode;
-        playMode = m;
-        // Switching Solo -> Pass & Play automatically adds a second human seat!
-        if (m === 'local' && countHumanSeats() < 2) {
-          seatKinds = ['human', 'human', 'ai', 'ai'];
+        draftPlayMode = m;
+        // Switching Solo -> Pass & Play automatically adds a second human seat in draft!
+        if (m === 'local' && draftSeatKinds.filter(k => k === 'human').length < 2) {
+          draftSeatKinds = ['human', 'human', 'ai', 'ai'];
         } else if (m === 'solo') {
-          seatKinds = ['human', 'ai', 'ai', 'ai'];
+          draftSeatKinds = ['human', 'ai', 'ai', 'ai'];
         }
         document.querySelectorAll('#modeSegRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
         $('p2pLobbyBox').hidden = m !== 'p2p';
@@ -6267,6 +6375,8 @@ if (typeof module !== 'undefined' && module.exports) {
     });
 
     $('applyModeBtn').onclick = () => {
+      playMode = draftPlayMode;
+      seatKinds = draftSeatKinds.slice();
       prefs.rules = BC.sanitizeRules({
         variant: $('rVariant').value,
         targetScore: Number($('rTargetScore').value),
@@ -6277,6 +6387,8 @@ if (typeof module !== 'undefined' && module.exports) {
       prefs.fourColor = $('fourColorToggle').checked;
       prefs.assistPolicy = $('assistPolicySelect').value;
       document.documentElement.dataset.felt = prefs.felt;
+      $('helpFeltSelect').value = prefs.felt;
+      $('helpFourColor').checked = prefs.fourColor;
       savePrefs();
       $('modeDialog').close();
       startNewRound(false);
@@ -6379,11 +6491,28 @@ if (typeof module !== 'undefined' && module.exports) {
     $('fatalResetBtn').onclick = () => { sRemove(KEY_PREFS); location.replace(location.href); };
     $('fatalReloadBtn').onclick = () => { location.replace(location.href); };
 
-    // Escape closes open dialogs
+    // Keyboard shortcuts (1-8 select card, Enter play, Z undo, H hint, ? help)
     document.addEventListener('keydown', e => {
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector('dialog[open]')) return;
       if (e.key === '?') {
-        const activeTag = document.activeElement?.tagName;
-        if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') $('helpDialog').showModal();
+        $('helpDialog').showModal();
+        return;
+      }
+      if (!state) return;
+      if (e.key >= '1' && e.key <= '8') {
+        const idx = Number(e.key) - 1;
+        const btns = document.querySelectorAll('#playerHand .card-btn');
+        if (btns[idx]) btns[idx].click();
+      } else if (e.key === 'Enter' && selectedCard != null && state.phase === 'play' && state.turn === activeViewerSeat()) {
+        performPlay(activeViewerSeat(), selectedCard);
+      } else if ((e.key === 'z' || e.key === 'Z') && !e.shiftKey) {
+        doUndo();
+      } else if (e.key === 'h' || e.key === 'H') {
+        const hb = $('hintBtn');
+        if (hb && !hb.disabled) hb.click();
       }
     });
   }

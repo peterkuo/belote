@@ -201,6 +201,7 @@ html[data-felt="linen"] .seat-tag { color: #6e4e00; }
 }
 .s-badge.dealer { background: #6b4e16; border: 1px solid #f2cb72; color: #fff2cc; }
 .s-badge.belote { background: #7a5410; border: 1px solid #f8da7c; color: #fff4c4; }
+.s-badge.annonce { background: #214e3a; border: 1px solid #7bd4a8; color: #e2faec; }
 .s-badge.void { background: rgba(0, 0, 0, 0.56); color: #f0d7a0; }
 .seat-backs { display: flex; justify-content: center; height: 18px; }
 .pcard-mini-back {
@@ -504,6 +505,7 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
 .modal-actions.wrap { flex-wrap: wrap; justify-content: center; }
 
 .form-section { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 7px; }
+.mode-quick-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .form-section:first-child { border-top: 0; padding-top: 0; }
 .form-section h3 { margin: 0; font-size: 0.88rem; }
 .seg-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
@@ -576,15 +578,15 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
 
 /* Mobile Portrait & Narrow Viewports (<= 959px) — 4 lightweight tabs, 0px horizontal overflow */
 @media (max-width: 959px) {
-  .topbar { padding: 4px 8px 5px; gap: 4px; flex-wrap: nowrap; }
-  .brand-row { gap: 5px; }
-  .app-title { font-size: 0.88rem; }
+  .topbar { padding: 4px 8px 5px; gap: 6px; flex-wrap: nowrap; }
+  .brand-row { flex: 1 1 auto; min-width: 0; gap: 6px; overflow: hidden; }
+  .app-title { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .mode-badge { display: none; }
-  .version-tag { font-size: 0.63rem; }
-  .top-controls { gap: 4px; }
-  .level-select { min-width: 52px; height: 32px; font-size: 0.74rem; padding: 0 3px; }
-  .lang-select { min-width: 7.4rem; height: 32px; font-size: 0.74rem; padding: 0 3px; }
-  .icon-btn { width: 32px; height: 32px; min-width: 32px; }
+  .version-tag { font-size: 0.68rem; flex-shrink: 0; }
+  .top-controls { gap: 4px; flex-shrink: 0; }
+  .level-select { min-width: 58px; height: 44px; font-size: 0.78rem; padding: 0 5px; }
+  .lang-select { min-width: 7.4rem; height: 44px; font-size: 0.8rem; padding: 0 6px; }
+  .icon-btn { width: 44px; height: 44px; min-width: 44px; }
 
   .workspace { display: flex; flex-direction: column; padding: 4px 6px 4px; gap: 0; }
   .pane-table, .pane-side { flex: 1; min-height: 0; width: 100%; }
@@ -603,7 +605,7 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
   .workspace[data-tab="eval"] .panel-tracker,
   .workspace[data-tab="eval"] .panel-record { display: none; }
 
-  .table-felt { padding: 6px 6px 7px; border-radius: 12px; gap: 3px; }
+  .table-felt { padding: 5px 6px 6px; border-radius: 12px; gap: 3px; }
   .table-meta-bar { font-size: 0.63rem; gap: 3px; }
   .rule-tag, .trump-tag, .belote-tag, .litige-tag, .crypto-badge, .host-ai-badge { padding: 1px 5px; }
   .table-mid { grid-template-columns: minmax(64px, 84px) minmax(0, 1fr) minmax(64px, 84px); gap: 3px; }
@@ -611,26 +613,26 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
   .seat-role { display: none; }
   .seat-chip { padding: 2px 5px; gap: 3px; font-size: 0.64rem; }
   .pcard-mini-back { width: 9px; height: 13px; margin-left: -4px; }
-  .trick-compass { grid-template-columns: 44px 44px 44px; grid-template-rows: 62px 62px; gap: 3px 6px; }
-  .tc-slot, .tc-slot svg.pcard-svg { width: 44px; height: 62px; }
-  .center-arena { min-height: 132px; }
+  .trick-compass { grid-template-columns: 44px 44px 44px; grid-template-rows: 58px 58px; gap: 2px 6px; }
+  .tc-slot, .tc-slot svg.pcard-svg { width: 44px; height: 58px; }
+  .center-arena { min-height: 118px; padding: 4px; }
   .action-panel { padding: 5px 6px; }
-  .call-btn { height: 32px; font-size: 0.74rem; padding: 0 7px; }
-  .coinche-select { height: 32px; min-width: 62px; font-size: 0.74rem; }
+  .call-btn { min-height: 44px; height: 44px; font-size: 0.78rem; padding: 0 10px; }
+  .coinche-select { height: 44px; min-width: 68px; font-size: 0.78rem; }
 
   /* 8-card Belote hand fits generously on 390px with zero horizontal overflow */
-  .player-hand { min-height: 96px; padding: 10px 4px 6px; justify-content: flex-start; }
-  .card-btn { width: 58px; height: 82px; flex: 0 0 58px; margin-left: -13px; }
+  .player-hand { min-height: 88px; padding: 8px 4px 4px; justify-content: flex-start; }
+  .card-btn { width: 58px; height: 80px; flex: 0 0 58px; margin-left: -13px; }
   .card-btn:first-child { margin-left: auto; }
   .card-btn:last-child { margin-right: auto; }
-  .hand-actions { gap: 4px; }
-  .act-btn { height: 34px; min-height: 34px; padding: 0 9px; font-size: 0.75rem; }
+  .hand-actions { gap: 6px; }
+  .act-btn { height: 44px; min-height: 44px; padding: 0 12px; font-size: 0.8rem; }
 
-  .mobile-quick-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }
+  .mobile-quick-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
   .mq-btn {
-    height: 30px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
-    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.69rem; font-weight: 700;
-    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px;
+    height: 44px; min-height: 44px; min-width: 0; border-radius: 8px; border: 1px solid var(--felt-border);
+    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.76rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px;
   }
 
   .mobile-tabs {
@@ -639,8 +641,8 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
     padding: 3px 4px; gap: 4px; flex-shrink: 0;
   }
   .tab-btn {
-    height: 38px; min-width: 0; border: 0; border-radius: 8px;
-    background: transparent; color: var(--muted); font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    height: 44px; min-height: 44px; min-width: 0; border: 0; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
   }
   .tab-btn.active { background: var(--accent); color: var(--accent-ink); }
   .dm-cell { height: 24px; font-size: 0.63rem; }

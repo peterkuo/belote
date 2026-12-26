@@ -195,9 +195,61 @@ async function run() {
   await ev(ws, `document.getElementById('modeBtn').click(); document.querySelector('#modeSegRow [data-mode="solo"]').click(); document.getElementById('applyModeBtn').click();`);
   await sleep(150);
 
-  // 6. Mobile 390x844 full 4-tab 0px overflow check + de & ar RTL
+  // 5b. Saved Lv.2 reload sync + Cancel Mode does not mutate state + P2P deals valid 7-A cards
+  await ev(ws, `{ const lv = document.getElementById('levelSelect'); lv.value = '2'; lv.dispatchEvent(new Event('change')); }`);
+  await sleep(100);
+  await ws.send('Page.navigate', { url: baseUrl });
+  await sleep(550);
+  const lvReload = await ev(ws, `({
+    selectVal: document.getElementById('levelSelect').value,
+    seat1Role: document.getElementById('seat1Role').textContent
+  })`);
+  assert.equal(lvReload.selectVal, '2', 'Saved Lv.2 must persist on reload');
+  assert.match(lvReload.seat1Role, /2/, 'AI seatLevels must sync with saved Lv.2 on boot, got: ' + lvReload.seat1Role);
+
+  // Cancel Mode must not mutate playMode or felt
+  const beforeCancel = await ev(ws, `({ badge: document.getElementById('modeBadge').textContent, felt: document.documentElement.dataset.felt })`);
+  await ev(ws, `document.getElementById('modeBtn').click(); document.querySelector('#modeSegRow [data-mode="local"]').click(); document.getElementById('feltSelect').value = 'navy'; document.querySelector('#modeDialog [data-close="modeDialog"]').click();`);
+  await sleep(100);
+  const afterCancel = await ev(ws, `({ badge: document.getElementById('modeBadge').textContent, felt: document.documentElement.dataset.felt })`);
+  assert.equal(afterCancel.badge, beforeCancel.badge, 'Canceling Mode dialog must not change playMode');
+  assert.equal(afterCancel.felt, beforeCancel.felt, 'Canceling Mode dialog must not change felt');
+
+  // P2P real deal must only produce valid 7-A Belote cards (no 2-6!)
+  await ev(ws, `document.getElementById('modeBtn').click(); document.querySelector('#modeSegRow [data-mode="p2p"]').click(); document.getElementById('p2pTransportSelect').value = 'local'; document.getElementById('createRoomBtn').click();`);
+  await sleep(300);
+  const p2pDeal = await ev(ws, `(() => {
+    const valid = new Set(window.BeloteCore.buildDeck());
+    const cards = Array.from(document.querySelectorAll('#playerHand .card-btn')).map(b => Number(b.dataset.card));
+    return { count: cards.length, allValid: cards.length >= 5 && cards.every(c => valid.has(c)), cards };
+  })()`);
+  assert.equal(p2pDeal.allValid, true, 'P2P deal must only contain valid 7-A Belote cards, got: ' + JSON.stringify(p2pDeal));
+  await ev(ws, `document.getElementById('disconnectBtn').click(); document.getElementById('modeDialog').close();`);
+  await sleep(120);
+
+  // 6. Mobile 390x844 full 4-tab 0px overflow check + >=44px touch targets + unclipped version + de & ar RTL
   await ws.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await sleep(180);
+  const mobileTouch = await ev(ws, `(() => {
+    const els = [
+      '#levelSelect', '#shareBtn', '#help',
+      '.mobile-quick-strip .mq-btn', '.mobile-tabs .tab-btn',
+      '.hand-actions .act-btn:not([hidden])'
+    ];
+    const minH = [];
+    for (const sel of els) {
+      for (const el of document.querySelectorAll(sel)) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0) minH.push({ sel, h: Math.round(r.height) });
+      }
+    }
+    const verRect = document.getElementById('version').getBoundingClientRect();
+    return { minH, verRight: Math.round(verRect.right), winW: window.innerWidth };
+  })()`);
+  for (const item of mobileTouch.minH) {
+    assert.ok(item.h >= 44, `Mobile touch target ${item.sel} too short: ${item.h}px`);
+  }
+  assert.ok(mobileTouch.verRight <= mobileTouch.winW, `Version tag clipped on 390px: right=${mobileTouch.verRight} > ${mobileTouch.winW}`);
   for (const tab of ['table', 'tracker', 'record', 'eval']) {
     await ev(ws, `document.querySelector('.tab-btn[data-tab-target="${tab}"]').click()`);
     await sleep(90);

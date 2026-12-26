@@ -90,7 +90,9 @@
 
   let playMode = 'solo'; // 'solo' | 'local' | 'p2p'
   let seatKinds = ['human', 'ai', 'ai', 'ai'];
-  let seatLevels = [6, 6, 6, 6];
+  let seatLevels = [prefs.level, prefs.level, prefs.level, prefs.level];
+  let draftPlayMode = playMode;
+  let draftSeatKinds = seatKinds.slice();
   let viewerSeat = 0;
   let state = null;
   let undoStack = [];
@@ -274,17 +276,22 @@
     const prevLitige = keepScores && state && state.matchWinner == null ? state.litigePool : 0;
     const nextRoundNum = keepScores && state && state.matchWinner == null ? (state.roundNumber + 1) : 1;
 
+    if (playMode === 'local' && !isHumanSeat(viewerSeat)) {
+      const firstHuman = seatKinds.findIndex(k => k === 'human');
+      viewerSeat = firstHuman >= 0 ? firstHuman : 0;
+    }
+
     if (playMode === 'p2p' && p2p && p2pRole === 'host') {
-      // Run zero-trust 32-card SRA Mental Poker protocol!
+      // Run 32-card SRA Mental Poker protocol and map 0..31 indices to Belote 7-A card IDs!
       const pids = ['S0', 'S1', 'S2', 'S3'];
-      const proto = MP.runFullProtocol(pids, { deckSize: 32, handSize: 5 });
-      let deck = [];
+      const deckMap = BC.buildDeck();
       if (prefs.rules.variant === 'classique') {
+        const proto = MP.runFullProtocol(pids, { deckSize: 32, handSize: 5 });
         const dealt = proto.dealHands();
         const rem = [];
         let card;
-        while ((card = proto.flipNextPublicCard()) !== null) rem.push(card.card);
-        const hands = pids.map(pid => dealt[pid]);
+        while ((card = proto.flipNextPublicCard()) !== null) rem.push(deckMap[card.card]);
+        const hands = pids.map(pid => dealt[pid].map(idx => deckMap[idx]));
         const candidateCard = rem[0];
         const stock = rem.slice(1);
         activeSraProof = proto.buildProofBundle();
@@ -299,12 +306,11 @@
         activeSraProof = p2.buildProofBundle();
         state = BC.createGameState({
           rules: prefs.rules, dealer: nextDealer,
-          hands: pids.map(pid => dealt[pid]), stock: [], candidateCard: null,
+          hands: pids.map(pid => dealt[pid].map(idx => deckMap[idx])), stock: [], candidateCard: null,
           scores: prevScores, litigePool: prevLitige, roundNumber: nextRoundNum,
           cryptoVerified: false
         });
       }
-      void deck;
       broadcastStateSync();
     } else {
       activeSraProof = null;
@@ -346,6 +352,7 @@
     }
     if (playMode === 'local') {
       if (isHumanSeat(state.turn)) return state.turn;
+      if (isHumanSeat(viewerSeat)) return viewerSeat;
       const firstHuman = seatKinds.findIndex(k => k === 'human');
       return firstHuman >= 0 ? firstHuman : 0;
     }
@@ -533,11 +540,28 @@
     const target = state.contract && state.contract.variant === 'coinche' ? state.contract.bidValue : 82;
     const denom = target >= 250 ? 252 : 162;
     const pct = Math.max(0, Math.min(100, (nsRaw / denom) * 100));
-    $('progressLabel').textContent = 'NS ' + nsRaw + ' / ' + target;
+    $('progressLabel').textContent = 'NS ' + nsRaw + ' / ' + (target >= 250 ? 'Capot' : target);
     const fill = $('progressFill');
     fill.style.width = pct.toFixed(1) + '%';
     fill.classList.toggle('danger', nsRaw < ewRaw && (state.tricks.length >= 4));
+    const mark = $('progressMark');
+    if (mark) {
+      if (target >= 250) {
+        mark.hidden = true;
+      } else {
+        mark.hidden = false;
+        mark.style.left = Math.max(0, Math.min(100, (target / denom) * 100)).toFixed(1) + '%';
+        mark.title = String(target);
+      }
+    }
     $('progressPts').textContent = 'NS ' + nsRaw + ' · EW ' + ewRaw;
+  }
+
+  function formatAnnonceLabel(ann) {
+    if (!ann) return '';
+    const map = { tierce: 'annonceTierce', quarte: 'annonceQuarte', quinte: 'annonceQuinte', carre: 'annonceCarre' };
+    const name = t(map[ann.kind] || 'annonceTierce');
+    return name + ' +' + (ann.total || ann.value);
   }
 
   function renderSeats() {
@@ -568,6 +592,12 @@
           const b = document.createElement('span');
           b.className = 's-badge belote';
           b.textContent = t('tagBelote');
+          badges.append(b);
+        }
+        if (state.rules.allowAnnonces && state.annonceResolved && state.annonceWinnerTeam === (absSeat & 1) && state.annonces && state.annonces[absSeat]) {
+          const b = document.createElement('span');
+          b.className = 's-badge annonce';
+          b.textContent = formatAnnonceLabel(state.annonces[absSeat]);
           badges.append(b);
         }
         const vs = state.voidSuits[absSeat] || [];
@@ -689,6 +719,20 @@
       const canBid = legal.some(b => b.action === 'bid');
       const canCoinche = legal.some(b => b.action === 'coinche');
       const canSur = legal.some(b => b.action === 'surcoinche');
+      const valSel = $('coincheValSelect');
+      if (valSel) {
+        const minVal = hb ? hb.value + 10 : 80;
+        let firstEnabled = null;
+        for (const opt of valSel.options) {
+          const v = Number(opt.value);
+          const ok = canBid && (v >= minVal || (v === 250 && hb && hb.value < 250));
+          opt.disabled = !ok;
+          if (ok && firstEnabled == null) firstEnabled = opt.value;
+        }
+        if (firstEnabled != null && valSel.selectedOptions[0]?.disabled) {
+          valSel.value = firstEnabled;
+        }
+      }
       $('coincheBidBtn').disabled = !canBid;
       $('coincheValSelect').disabled = !canBid;
       $('coincheSuitSelect').disabled = !canBid;
@@ -786,22 +830,22 @@
 
     const actBtn = $('actionBtn');
     const hintBtn = $('hintBtn');
-    const clrBtn = $('clearSelBtn');
     if (!state) return;
 
     if (state.phase === 'roundEnd' || state.phase === 'redeal') {
+      actBtn.hidden = false;
       actBtn.disabled = false;
       actBtn.textContent = viewingReplay ? t('viewResult') : t('nextRound');
       hintBtn.disabled = true;
-      clrBtn.disabled = true;
       return;
     }
     const vSeat = activeViewerSeat();
     const isMyTurn = state.turn === vSeat && isHumanSeat(vSeat) && p2pRole !== 'spectator';
+    const isBidding = state.phase === 'bid1' || state.phase === 'bid2' || state.phase === 'coincheBid';
+    actBtn.hidden = isBidding;
     actBtn.textContent = t('play');
     actBtn.disabled = !(isMyTurn && state.phase === 'play');
     hintBtn.disabled = !isMyTurn;
-    clrBtn.disabled = selectedCard == null;
   }
 
   function renderScoreboard() {
@@ -920,13 +964,21 @@
     }
   }
 
+  function formatMoveLogLine(line) {
+    return String(line)
+      .replace(/\bS([0-3]):/g, (_, s) => activeSeatName(Number(s)) + ':')
+      .replace(/\bPrendre\b/g, t('takeTrump'))
+      .replace(/\bChoose\b/g, t('logChoose'))
+      .replace(/\bPass\b/g, t('passCall'));
+  }
+
   function renderRecord() {
     const log = $('moveLog');
     if (!log || !state) return;
     log.replaceChildren();
     for (const line of state.moveLog) {
       const li = document.createElement('li');
-      li.textContent = line;
+      li.textContent = formatMoveLogLine(line);
       log.append(li);
     }
   }
@@ -1015,9 +1067,19 @@
     cr.hidden = !state.cryptoVerified;
     if (state.cryptoVerified) cr.textContent = t('cryptoVerified');
 
-    $('resultBreakdown').textContent =
+    let breakdown =
       'NS: ' + out.rawPoints[0] + (out.belotePoints[0] ? ' +B' + out.belotePoints[0] : '') + (out.annoncePoints[0] ? ' +A' + out.annoncePoints[0] : '') +
       '  |  EW: ' + out.rawPoints[1] + (out.belotePoints[1] ? ' +B' + out.belotePoints[1] : '') + (out.annoncePoints[1] ? ' +A' + out.annoncePoints[1] : '');
+    if (state.rules.allowAnnonces && state.annonceResolved && state.annonceWinnerTeam != null && state.annonces) {
+      const parts = [];
+      for (let s = 0; s < 4; s++) {
+        if ((s & 1) === state.annonceWinnerTeam && state.annonces[s]) {
+          parts.push(activeSeatName(s) + ' ' + formatAnnonceLabel(state.annonces[s]));
+        }
+      }
+      if (parts.length) breakdown += '  ·  ' + t('annonceSummary') + ': ' + parts.join(', ');
+    }
+    $('resultBreakdown').textContent = breakdown;
 
     const scBox = $('resultScores');
     scBox.replaceChildren();
@@ -1083,8 +1145,8 @@
         o.value = val; o.textContent = text;
         sel.append(o);
       }
-      sel.value = seatKinds[s];
-      sel.onchange = () => { seatKinds[s] = sel.value; };
+      sel.value = draftSeatKinds[s];
+      sel.onchange = () => { draftSeatKinds[s] = sel.value; };
       row.append(lbl, sel);
       box.append(row);
     }
@@ -1288,7 +1350,6 @@
       $('sortBtn').textContent = t(prefs.sortMode === 'rank' ? 'sortRank' : 'sortSuit');
       renderHand();
     };
-    $('clearSelBtn').onclick = () => { selectedCard = null; hintedCard = null; renderHand(); renderActionButtons(); };
 
     // Coinche controls
     $('coincheBidBtn').onclick = () => {
@@ -1298,12 +1359,26 @@
       const trumpSuit = type === 'suit' ? Number(suitVal) : null;
       const bid = { action: 'bid', value: val, type, trumpSuit };
       const legal = BC.getLegalBids(state, state.turn);
-      if (!legal.some(b => b.action === 'bid' && b.value === val)) { showToast(t('illegalCard')); return; }
+      if (!legal.some(b => b.action === 'bid' && b.value === val)) { showToast(t('illegalBid')); return; }
       performBid(state.turn, bid);
     };
     $('coinchePassBtn').onclick = () => performBid(state.turn, { action: 'pass' });
     $('coincheDoubleBtn').onclick = () => performBid(state.turn, { action: 'coinche' });
     $('surcoincheBtn').onclick = () => performBid(state.turn, { action: 'surcoinche' });
+
+    const requestNewRound = () => {
+      const hasProgress = state && state.phase !== 'roundEnd' && state.phase !== 'redeal' &&
+        (state.tricks.length > 0 || state.currentTrick.length > 0 || state.scores[0] > 0 || state.scores[1] > 0 || undoStack.length > 0);
+      if (hasProgress) {
+        const dlg = $('confirmNewDialog');
+        if (dlg && !dlg.open) { dlg.showModal(); return; }
+      }
+      startNewRound(false);
+    };
+    $('confirmNewOkBtn').onclick = () => {
+      $('confirmNewDialog').close();
+      startNewRound(false);
+    };
 
     // Toolbar & mobile quick strip
     const toggleEval = () => {
@@ -1323,10 +1398,11 @@
     $('undoBtn').onclick = doUndo;
     $('mqUndoBtn').onclick = doUndo;
     $('redoBtn').onclick = doForward;
-    $('newRoundBtn').onclick = () => startNewRound(false);
-    $('mqNewBtn').onclick = () => startNewRound(false);
+    $('newRoundBtn').onclick = requestNewRound;
 
     const openMode = () => {
+      draftPlayMode = playMode;
+      draftSeatKinds = seatKinds.slice();
       $('rVariant').value = prefs.rules.variant;
       $('rTargetScore').value = String(prefs.rules.targetScore);
       $('rAllowAnnonces').checked = prefs.rules.allowAnnonces;
@@ -1334,23 +1410,25 @@
       $('feltSelect').value = prefs.felt;
       $('fourColorToggle').checked = prefs.fourColor;
       $('assistPolicySelect').value = prefs.assistPolicy;
-      document.querySelectorAll('#modeSegRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === playMode));
-      $('p2pLobbyBox').hidden = playMode !== 'p2p';
+      document.querySelectorAll('#modeSegRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === draftPlayMode));
+      $('p2pLobbyBox').hidden = draftPlayMode !== 'p2p';
       renderSeatConfigs();
       $('modeDialog').showModal();
     };
     $('modeBtn').onclick = openMode;
     $('mqModeBtn').onclick = openMode;
+    $('modePuzzleBtn').onclick = () => { $('modeDialog').close(); openPuzzleDialog(); };
+    $('modeNewRoundBtn').onclick = () => { $('modeDialog').close(); requestNewRound(); };
 
     document.querySelectorAll('#modeSegRow .seg-btn').forEach(btn => {
       btn.onclick = () => {
         const m = btn.dataset.mode;
-        playMode = m;
-        // Switching Solo -> Pass & Play automatically adds a second human seat!
-        if (m === 'local' && countHumanSeats() < 2) {
-          seatKinds = ['human', 'human', 'ai', 'ai'];
+        draftPlayMode = m;
+        // Switching Solo -> Pass & Play automatically adds a second human seat in draft!
+        if (m === 'local' && draftSeatKinds.filter(k => k === 'human').length < 2) {
+          draftSeatKinds = ['human', 'human', 'ai', 'ai'];
         } else if (m === 'solo') {
-          seatKinds = ['human', 'ai', 'ai', 'ai'];
+          draftSeatKinds = ['human', 'ai', 'ai', 'ai'];
         }
         document.querySelectorAll('#modeSegRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
         $('p2pLobbyBox').hidden = m !== 'p2p';
@@ -1371,6 +1449,8 @@
     });
 
     $('applyModeBtn').onclick = () => {
+      playMode = draftPlayMode;
+      seatKinds = draftSeatKinds.slice();
       prefs.rules = BC.sanitizeRules({
         variant: $('rVariant').value,
         targetScore: Number($('rTargetScore').value),
@@ -1381,6 +1461,8 @@
       prefs.fourColor = $('fourColorToggle').checked;
       prefs.assistPolicy = $('assistPolicySelect').value;
       document.documentElement.dataset.felt = prefs.felt;
+      $('helpFeltSelect').value = prefs.felt;
+      $('helpFourColor').checked = prefs.fourColor;
       savePrefs();
       $('modeDialog').close();
       startNewRound(false);
@@ -1483,11 +1565,28 @@
     $('fatalResetBtn').onclick = () => { sRemove(KEY_PREFS); location.replace(location.href); };
     $('fatalReloadBtn').onclick = () => { location.replace(location.href); };
 
-    // Escape closes open dialogs
+    // Keyboard shortcuts (1-8 select card, Enter play, Z undo, H hint, ? help)
     document.addEventListener('keydown', e => {
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector('dialog[open]')) return;
       if (e.key === '?') {
-        const activeTag = document.activeElement?.tagName;
-        if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') $('helpDialog').showModal();
+        $('helpDialog').showModal();
+        return;
+      }
+      if (!state) return;
+      if (e.key >= '1' && e.key <= '8') {
+        const idx = Number(e.key) - 1;
+        const btns = document.querySelectorAll('#playerHand .card-btn');
+        if (btns[idx]) btns[idx].click();
+      } else if (e.key === 'Enter' && selectedCard != null && state.phase === 'play' && state.turn === activeViewerSeat()) {
+        performPlay(activeViewerSeat(), selectedCard);
+      } else if ((e.key === 'z' || e.key === 'Z') && !e.shiftKey) {
+        doUndo();
+      } else if (e.key === 'h' || e.key === 'H') {
+        const hb = $('hintBtn');
+        if (hb && !hb.disabled) hb.click();
       }
     });
   }

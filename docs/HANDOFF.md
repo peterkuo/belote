@@ -81,3 +81,19 @@ node -e "fetch('https://peterkuo.github.io/belote/version.js').then(r=>r.text())
 - **正式網址 / Pages**：[https://peterkuo.github.io/belote/](https://peterkuo.github.io/belote/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `a6d609db40fcbe9e5dc028cd324091abfd5df35d`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## Wave4A-PokerRed 修繕紀錄（2026-12-26，`v002`）
+- **修繕依據**：[docs/REVIEW.md](REVIEW.md) Top 3 高槓桿升級與關鍵狀態 Bug。
+- **核心修復**：
+  1. **P2P 牌組映射修正**：`startNewRound()` 改以 `BC.buildDeck()` 將 SRA `0..31` 索引正確映射到 `7–A` 貝洛特牌組（Classique 5+1+補發與 Coinche 8 張皆修復，並誠實標示房主 SRA 洗牌驗證）。
+  2. **開機同步 AI 難度**：`seatLevels` 啟動即同步 `prefs.level`，解決選 Lv.2 重開後仍以 Lv.6 對戰的問題。
+  3. **同機傳玩防偷窺＋模式草稿化**：`activeViewerSeat()` 在 AI 回合維持當前 `viewerSeat` 不跳回南家；`#modeDialog` 改用草稿狀態，按 Cancel 不污染全域並於 Apply 時同步更新 `#helpFeltSelect`／`#helpFourColor`。
+  4. **防誤觸重開與手機 ≥44px 熱區**：移除多餘的 `#clearSelBtn` 與底部 `#mqNewBtn`，叫王階段隱藏無效 `#actionBtn`，新增 `#confirmNewDialog` 防誤觸確認；語言選單收進 `？` 說明窗頂端以防 390px 頂欄裁切版號；所有手機主操作按鈕（頂欄、手牌、叫牌、快捷列、分頁列）全面 ≥44px。
+  5. **規則視覺回饋與操作體驗**：進度條 `.progress-mark` 依 Coinche 目標動態定位（Capot 隱藏）；座位徽章與終局明細顯示 `Annonces` 實際牌型與持有人；Coinche 叫分選單自動禁用低於目前最高叫分；`#modeDialog` 頂部新增 `Puzzles` 與 `New` 快捷入口；在地化 `#moveLog` 並補上桌機鍵盤快捷鍵（`1–8`/`Enter`/`Z`/`H`）。
+- **測試與驗收（`v002`）**：
+  - `node tools/offline.mjs` 重建離線單檔通過
+  - `node --test tools/verify.mjs` **17/17 PASS**
+  - `stability-lint.mjs belote` **0 error(s), 0 warn(s)**
+  - `tools/test-crypto-p2p.mjs` **PASS**
+  - `tools/test-e2e-edge.mjs` **PASS**（新增 Lv.2 重開同步、Cancel Mode 防污染、P2P 實發 7–A 牌驗證、手機 ≥44px 熱區與頂欄不裁切檢查）
+  - `stability-smoke.mjs belote` **5/5 gates PASS**

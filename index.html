@@ -36,11 +36,10 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Belote &amp; Coinche Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -71,7 +70,7 @@
             <span id="progressLabel" class="progress-label">NS / 82</span>
             <div class="progress-track" aria-hidden="true">
               <div id="progressFill" class="progress-fill" style="width:0%"></div>
-              <span class="progress-mark m82" title="82"></span>
+              <span id="progressMark" class="progress-mark m82" title="82"></span>
             </div>
             <span id="progressPts" class="progress-pts" dir="ltr">NS 0 · EW 0</span>
           </div>
@@ -196,14 +195,12 @@
               <button id="actionBtn" type="button" class="act-btn primary" data-text="play">Play</button>
               <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
               <button id="sortBtn" type="button" class="act-btn" data-text="sortSuit">By Suit</button>
-              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
             </div>
 
             <!-- Compact Mobile Quick Strip -->
             <div class="mobile-quick-strip" aria-label="Quick controls">
               <button id="mqUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
               <button id="mqEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
-              <button id="mqNewBtn" type="button" class="mq-btn" data-text="newRound">↺ New</button>
               <button id="mqModeBtn" type="button" class="mq-btn" data-text="modeMenu">☰ Mode</button>
             </div>
           </div>
@@ -339,6 +336,16 @@
     </div>
   </dialog>
 
+  <!-- Confirm New Round Dialog (Anti-misclick guard) -->
+  <dialog id="confirmNewDialog" class="modal-dialog" aria-labelledby="confirmNewTitle">
+    <h2 id="confirmNewTitle" data-text="confirmNewTitle">Start a new round?</h2>
+    <p id="confirmNewDesc" data-text="confirmNewDesc">Current round progress and accumulated match scores will be cleared.</p>
+    <div class="modal-actions">
+      <button id="confirmNewOkBtn" type="button" class="act-btn primary" data-text="confirmNewOk">Restart</button>
+      <button type="button" class="act-btn" data-close="confirmNewDialog" data-text="cancel">Cancel</button>
+    </div>
+  </dialog>
+
   <!-- Mode / Variants / Seats / Online P2P Dialog -->
   <dialog id="modeDialog" class="modal-dialog wide" aria-labelledby="modeDialogTitle">
     <div class="dialog-head">
@@ -346,6 +353,10 @@
       <button type="button" class="icon-btn dialog-close" data-close="modeDialog" aria-label="Close">×</button>
     </div>
     <div class="dialog-scroll">
+      <div class="mode-quick-bar">
+        <button id="modePuzzleBtn" type="button" class="act-btn" data-text="puzzles">Puzzles</button>
+        <button id="modeNewRoundBtn" type="button" class="act-btn" data-text="newRound">↺ New</button>
+      </div>
       <div class="form-section">
         <h3 data-text="playMode">Play Mode</h3>
         <div class="seg-row" id="modeSegRow">
@@ -489,6 +500,9 @@
       <section class="help-pref">
         <h3 data-text="appearance">Appearance</h3>
         <div class="rules-grid">
+          <label class="field-check"><span data-text="language">Language</span>
+            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+          </label>
           <label class="field-check"><span data-text="feltTheme">Table felt</span>
             <select id="helpFeltSelect" class="ctrl-select">
               <option value="pine" data-text="feltPine">Pine Green</option>
@@ -539,7 +553,7 @@
         <p data-text="author"></p>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
-        <a id="feedbackLink" class="more-apps-link feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=belote&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / Suggest / Wishlist</a>
+        <a id="feedbackLink" class="more-apps-link feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=belote&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / Suggest / Wishlist</a>
       </footer>
     </div>
   </dialog>
