@@ -48,6 +48,12 @@
   });
 
   function normZero(n) { return n === 0 ? 0 : n; }
+  function safeNonNegInt(v, fallback) {
+    if (typeof v === 'boolean' || v === null || v === '') return fallback;
+    const n = Number(v);
+    if (!Number.isFinite(n)) return fallback;
+    return normZero(Math.max(0, Math.trunc(n)));
+  }
   function suitOf(card) { return (card / 13) | 0; }
   function faceOf(card) { return card % 13; }
   function teamOf(seat) { return seat & 1; } // 0 = NS (seats 0,2), 1 = EW (seats 1,3)
@@ -232,7 +238,11 @@
       puzzleId: st.puzzleId || null,
       cryptoVerified: Boolean(st.cryptoVerified),
       matchWinner: st.matchWinner != null ? st.matchWinner : null,
-      seed: st.seed != null ? st.seed : null
+      seed: st.seed != null ? st.seed : null,
+      seq: Number.isInteger(st.seq) ? st.seq : 0,
+      controllerEpoch: Number.isInteger(st.controllerEpoch) ? st.controllerEpoch : 0,
+      syncEpoch: Number.isInteger(st.syncEpoch) ? st.syncEpoch : 0,
+      appliedReqIds: Array.isArray(st.appliedReqIds) ? st.appliedReqIds.slice(-64) : []
     };
   }
 
@@ -240,10 +250,10 @@
     const o = opts || {};
     const rules = sanitizeRules(o.rules);
     const dealer = Number.isInteger(o.dealer) ? (o.dealer & 3) : 0;
-    const seed = o.seed != null ? (o.seed >>> 0) : ((Math.random() * 0xffffffff) >>> 0);
+    const seed = o.seed != null && Number.isFinite(Number(o.seed)) ? (Number(o.seed) >>> 0) : ((Math.random() * 0xffffffff) >>> 0);
     const rng = o.rng || mulberry32(seed);
-    const initialScores = Array.isArray(o.scores) ? [normZero(Number(o.scores[0]) || 0), normZero(Number(o.scores[1]) || 0)] : [0, 0];
-    const initialLitige = Number(o.litigePool) || 0;
+    const initialScores = Array.isArray(o.scores) ? [safeNonNegInt(o.scores[0], 0), safeNonNegInt(o.scores[1], 0)] : [0, 0];
+    const initialLitige = safeNonNegInt(o.litigePool, 0);
 
     let hands = [[], [], [], []];
     let stock = [];
@@ -326,7 +336,11 @@
       puzzleId: null,
       cryptoVerified: Boolean(o.cryptoVerified),
       matchWinner: null,
-      seed
+      seed,
+      seq: 0,
+      controllerEpoch: 0,
+      syncEpoch: Number.isInteger(o.syncEpoch) ? o.syncEpoch : 0,
+      appliedReqIds: []
     };
   }
 
@@ -536,13 +550,16 @@
 
   function applyBid(state, seat, bid) {
     const st = cloneState(state);
-    if (seat !== st.turn) throw new Error('Not seat turn to bid');
+    if (!bid || typeof bid !== 'object') throw new Error('Invalid bid action');
+    if (!Number.isInteger(seat) || seat !== st.turn) throw new Error('Not seat turn to bid');
     if (st.phase === 'bid1') {
+      if (bid.action !== 'take' && bid.action !== 'pass') throw new Error('Invalid bid action');
       st.bidHistory.push({ round: 1, seat, action: bid.action, trumpSuit: bid.action === 'take' ? suitOf(st.candidateCard) : null });
       if (bid.action === 'take') {
         const ts = suitOf(st.candidateCard);
         st.moveLog.push(`S${seat}: Prendre ${SUIT_SYMBOLS[ts]}`);
         completeClassiqueDeal(st, seat, ts);
+        st.seq = (st.seq || 0) + 1;
         return st;
       }
       st.moveLog.push(`S${seat}: Pass`);
@@ -555,19 +572,22 @@
       } else {
         st.turn = (seat + 1) & 3;
       }
+      st.seq = (st.seq || 0) + 1;
       return st;
     }
     if (st.phase === 'bid2') {
       const banned = suitOf(st.candidateCard);
       if (bid.action === 'choose') {
-        if (bid.trumpSuit === banned || bid.trumpSuit < 0 || bid.trumpSuit > 3) {
+        if (!Number.isInteger(bid.trumpSuit) || bid.trumpSuit === banned || bid.trumpSuit < 0 || bid.trumpSuit > 3) {
           throw new Error('Invalid round-2 trump suit');
         }
         st.bidHistory.push({ round: 2, seat, action: 'choose', trumpSuit: bid.trumpSuit });
         st.moveLog.push(`S${seat}: Choose ${SUIT_SYMBOLS[bid.trumpSuit]}`);
         completeClassiqueDeal(st, seat, bid.trumpSuit);
+        st.seq = (st.seq || 0) + 1;
         return st;
       }
+      if (bid.action !== 'pass') throw new Error('Invalid bid action');
       st.bidHistory.push({ round: 2, seat, action: 'pass', trumpSuit: null });
       st.moveLog.push(`S${seat}: Pass`);
       st.passCount++;
@@ -577,6 +597,7 @@
       } else {
         st.turn = (seat + 1) & 3;
       }
+      st.seq = (st.seq || 0) + 1;
       return st;
     }
     if (st.phase === 'coincheBid') {
@@ -595,9 +616,13 @@
           } else {
             finalizeCoincheAuction(st);
           }
+        } else if (st.highestBid && st.highestBid.multiplier === 2) {
+          // Let declaring team's partner respond before finalizing
+          st.turn = partnerOf(seat);
         } else {
           st.turn = (seat + 1) & 3;
         }
+        st.seq = (st.seq || 0) + 1;
         return st;
       }
       if (bid.action === 'bid') {
@@ -607,11 +632,15 @@
         if (!COINCHE_VALUES.includes(bid.value)) throw new Error('Invalid Coinche bid value');
         const tp = bid.type === 'ta' || bid.type === 'sa' ? bid.type : 'suit';
         const ts = tp === 'suit' ? bid.trumpSuit : null;
+        if (tp === 'suit' && (!Number.isInteger(ts) || ts < 0 || ts > 3)) {
+          throw new Error('Invalid Coinche trump suit');
+        }
         st.highestBid = { seat, value: bid.value, type: tp, trumpSuit: ts, multiplier: 1, coinchedBy: null, surcoinchedBy: null };
         st.bidHistory.push({ seat, action: 'bid', value: bid.value, type: tp, trumpSuit: ts });
         st.moveLog.push(`S${seat}: ${bid.value >= 250 ? 'Capot' : bid.value} ${tp === 'ta' ? 'TA' : tp === 'sa' ? 'SA' : SUIT_SYMBOLS[ts]}`);
         st.passCount = 0;
         st.turn = (seat + 1) & 3;
+        st.seq = (st.seq || 0) + 1;
         return st;
       }
       if (bid.action === 'coinche') {
@@ -625,6 +654,7 @@
         st.passCount = 0;
         // Let declaring team respond (first member on declaring team)
         st.turn = st.highestBid.seat;
+        st.seq = (st.seq || 0) + 1;
         return st;
       }
       if (bid.action === 'surcoinche') {
@@ -636,6 +666,7 @@
         st.bidHistory.push({ seat, action: 'surcoinche' });
         st.moveLog.push(`S${seat}: Surcoinche (×4)`);
         finalizeCoincheAuction(st);
+        st.seq = (st.seq || 0) + 1;
         return st;
       }
     }
@@ -802,6 +833,7 @@
 
     if (st.currentTrick.length < 4) {
       st.turn = (seat + 1) & 3;
+      st.seq = (st.seq || 0) + 1;
       return st;
     }
 
@@ -832,6 +864,48 @@
       st.trickNumber++;
       st.turn = winner;
     }
+    st.seq = (st.seq || 0) + 1;
+    return st;
+  }
+
+  // Unified idempotent / seq-ordered / epoch-guarded action dispatcher (guards run BEFORE phase checks)
+  function applyAction(state, action) {
+    if (!state || !action || typeof action !== 'object') return state;
+    const reqId = action.reqId != null ? String(action.reqId) : null;
+    if (reqId && Array.isArray(state.appliedReqIds) && state.appliedReqIds.includes(reqId)) {
+      return state;
+    }
+    if (action.seq != null) {
+      if (!Number.isInteger(action.seq) || action.seq < (state.seq || 0)) return state;
+    }
+    if (action.controllerEpoch != null) {
+      if (!Number.isInteger(action.controllerEpoch) || action.controllerEpoch < (state.controllerEpoch || 0)) return state;
+    }
+    if (state.phase === 'roundEnd' || state.phase === 'redeal') {
+      throw new Error('Round already ended');
+    }
+    const seat = action.seat != null ? action.seat : state.turn;
+    if (!Number.isInteger(seat) || seat < 0 || seat > 3) {
+      throw new Error('Invalid actor seat');
+    }
+    let next;
+    if (action.kind === 'bid') {
+      next = applyBid(state, seat, action.bid);
+    } else if (action.kind === 'play') {
+      next = applyPlay(state, seat, action.card);
+    } else {
+      throw new Error('Unknown action kind');
+    }
+    if (reqId) {
+      next.appliedReqIds = (Array.isArray(state.appliedReqIds) ? state.appliedReqIds.slice(-63) : []).concat([reqId]);
+    }
+    return next;
+  }
+
+  function bumpEpoch(state) {
+    const st = cloneState(state);
+    st.controllerEpoch = (st.controllerEpoch || 0) + 1;
+    st.seq = (st.seq || 0) + 1;
     return st;
   }
 
@@ -987,14 +1061,24 @@
     }
   }
 
-  // Strict vision isolation: NEVER leak other seats' hidden hands or undealt stock
+  // Strict vision isolation: NEVER leak other seats' hidden hands, seed, initialDeal, or undealt stock
   function visibleState(state, viewerSeat) {
-    const v = viewerSeat & 3;
+    const v = Number.isInteger(viewerSeat) && viewerSeat >= 0 && viewerSeat <= 3 ? viewerSeat : -1;
     const isEnd = state.phase === 'roundEnd' || state.phase === 'redeal';
     const safeHands = [[], [], [], []];
     for (let s = 0; s < 4; s++) {
       safeHands[s] = (s === v || isEnd) ? state.hands[s].slice() : [];
     }
+    const safeAnnonces = Array.isArray(state.annonces)
+      ? state.annonces.map((a, s) => {
+          if (!a) return null;
+          if (isEnd || s === v) return Object.assign({}, a, { cards: Array.isArray(a.cards) ? a.cards.slice() : [] });
+          if (state.annonceResolved && state.annonceWinnerTeam === teamOf(s)) {
+            return { kind: a.kind, value: a.value, total: a.total, highRank: a.highRank, isTrump: a.isTrump, cards: [] };
+          }
+          return null;
+        })
+      : [null, null, null, null];
     return {
       rules: Object.assign({}, state.rules),
       phase: state.phase,
@@ -1019,16 +1103,33 @@
       })),
       tricksWonCount: state.tricksWonCount.slice(),
       rawPoints: state.rawPoints.slice(),
+      lastTrickWinner: state.lastTrickWinner != null ? state.lastTrickWinner : null,
       voidSuits: state.voidSuits.map(vs => vs.slice()),
       playedCards: state.playedCards.slice(),
       beloteOwner: state.beloteStage > 0 || isEnd ? state.beloteOwner : (state.beloteOwner === v ? v : null),
       beloteSuit: state.beloteStage > 0 || isEnd ? state.beloteSuit : (state.beloteOwner === v ? state.beloteSuit : null),
       beloteStage: state.beloteStage,
       belotePoints: state.belotePoints.slice(),
-      annonceWinnerTeam: state.annonceWinnerTeam,
+      annonces: safeAnnonces,
+      annonceWinnerTeam: state.annonceWinnerTeam != null ? state.annonceWinnerTeam : null,
       annoncePoints: state.annoncePoints.slice(),
+      annonceResolved: Boolean(state.annonceResolved),
       scores: state.scores.slice(),
-      litigePool: state.litigePool
+      litigePool: state.litigePool,
+      roundOutcome: state.roundOutcome ? Object.assign({}, state.roundOutcome, {
+        deltas: state.roundOutcome.deltas ? state.roundOutcome.deltas.slice() : [0, 0],
+        rawPoints: state.roundOutcome.rawPoints ? state.roundOutcome.rawPoints.slice() : [0, 0],
+        belotePoints: state.roundOutcome.belotePoints ? state.roundOutcome.belotePoints.slice() : [0, 0],
+        annoncePoints: state.roundOutcome.annoncePoints ? state.roundOutcome.annoncePoints.slice() : [0, 0],
+        totalPoints: state.roundOutcome.totalPoints ? state.roundOutcome.totalPoints.slice() : [0, 0]
+      }) : null,
+      moveLog: Array.isArray(state.moveLog) ? state.moveLog.slice() : [],
+      puzzleId: state.puzzleId || null,
+      cryptoVerified: Boolean(state.cryptoVerified),
+      matchWinner: state.matchWinner != null ? state.matchWinner : null,
+      seq: Number.isInteger(state.seq) ? state.seq : 0,
+      controllerEpoch: Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0,
+      syncEpoch: Number.isInteger(state.syncEpoch) ? state.syncEpoch : 0
     };
   }
 
@@ -1066,20 +1167,23 @@
     }
     const decode = s => {
       const id = PC ? PC.parseCard(s) : Number(s);
-      if (id < 0 || id > 51) throw new Error('Invalid card code: ' + s);
+      if (!Number.isInteger(id) || id < 0 || id > 51) throw new Error('Invalid card code: ' + s);
       return id;
     };
+    if (!data || !Array.isArray(data.hands) || data.hands.length !== 4) {
+      throw new Error('Invalid BELOTE-RECORD hands');
+    }
     const hands = data.hands.map(h => h.map(decode));
     const stock = Array.isArray(data.stock) ? data.stock.map(decode) : [];
     const candidateCard = data.candidateCard != null ? decode(data.candidateCard) : null;
     let st = createGameState({
       rules: sanitizeRules(data.rules),
-      dealer: data.dealer || 0,
+      dealer: Number.isInteger(data.dealer) ? data.dealer : 0,
       hands,
       stock,
       candidateCard,
       scores: Array.isArray(data.initialScores) ? data.initialScores : [0, 0],
-      litigePool: Number(data.initialLitige) || 0
+      litigePool: safeNonNegInt(data.initialLitige, 0)
     });
     if (Array.isArray(data.bids)) {
       for (const b of data.bids) {
@@ -1171,7 +1275,11 @@
       puzzleId: def.id,
       cryptoVerified: false,
       matchWinner: null,
-      seed: 100
+      seed: 100,
+      seq: 0,
+      controllerEpoch: 0,
+      syncEpoch: 0,
+      appliedReqIds: []
     };
     return st;
   }
@@ -1441,8 +1549,11 @@
     getTrickWinnerSoFar,
     getLegalPlays,
     applyPlay,
+    applyAction,
+    bumpEpoch,
     scoreRoundOutcome,
     visibleState,
+    sanitizeStateForPlayer: visibleState,
     serializeRecord,
     parseRecord,
     PUZZLES

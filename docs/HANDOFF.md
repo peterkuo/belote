@@ -97,3 +97,26 @@ node -e "fetch('https://peterkuo.github.io/belote/version.js').then(r=>r.text())
   - `tools/test-crypto-p2p.mjs` **PASS**
   - `tools/test-e2e-edge.mjs` **PASS**（新增 Lv.2 重開同步、Cancel Mode 防污染、P2P 實發 7–A 牌驗證、手機 ≥44px 熱區與頂欄不裁切檢查）
   - `stability-smoke.mjs belote` **5/5 gates PASS**
+
+## 七點式靜態 QA 審查與千局無頭壓測（2026-12-26）
+- **修復 Bug 數**：8 項（採最小局部 Diff 修繕 `belote-core.js`、`p2p-net.js`、`app.js`，並重建 `offline.html`）
+  1. `belote-core.js`：`visibleState(-1)` 的 `viewerSeat & 3` 會把觀戰者 `-1` 轉為 3 號位外洩東家手牌；改為嚴格整數範圍檢查（越界回 `-1`）。
+  2. `belote-core.js`：`visibleState` 補齊客端渲染必讀公開欄位（`moveLog`、`roundOutcome`、`matchWinner`、`lastTrickWinner`、`annonceResolved`、`annonces` 脫敏卡片、`cryptoVerified`、`puzzleId`、`seq`、`controllerEpoch`、`syncEpoch`），避免 P2P 客端崩潰。
+  3. `belote-core.js`：`applyBid` 補齊 `bid.action` 與 `Number.isInteger(trumpSuit)` 嚴格驗證，並修正 Coinche 被加倍後首次 Pass 應交給搭檔 `partnerOf(seat)` 決定是否 Surcoinche。
+  4. `belote-core.js`：新增純 JSON `seq`/`controllerEpoch`/`syncEpoch`/`appliedReqIds`（上限 64）與 `applyAction`／`bumpEpoch`（冪等、舊 `seq`、舊 `controllerEpoch` 檢查嚴格置於終局判斷之前）。
+  5. `belote-core.js`：`createGameState` 與 `parseRecord` 改用 `safeNonNegInt`／`Number.isInteger`，阻擋 `NaN`/`Infinity`/`boolean`/`null`/`''` 穿透分數、彩池與牌碼。
+  6. `p2p-net.js`：`filterForSpectator` 移除 `seed`、`initialDeal`、`appliedReqIds`、`stock`、未宣布之 `beloteOwner`/`beloteSuit` 與局中 `annonces[s].cards`，並內建不依賴全域 `MentalPoker` 的機密訊息攔截與 `closeTimers` 集中清理。
+  7. `app.js`：補齊集中式 `cleanup()`、`onPeerJoin` 防重複／防滿房漏牌、`broadcastStateSync` 未入座改送觀戰視角、`onPeerLeave` 遞增 `controllerEpoch`、客端 `state_sync` 核對 `(syncEpoch, seq)` 單調性、離開 P2P 重設 `p2pRole`/`myPeerSeat`/`seatKinds` 並避免卡在客端空手快照、Undo/Redo 保留並遞增 `seq`/`controllerEpoch`、與 `URL.revokeObjectURL`。
+  8. `app.js`：同機傳玩 `#passCurtain` 顯示期間同步遮蔽 `#mobileEvalBar`、`renderEval()`、`renderTracker()` 本機手牌標記與 `keydown` 快捷鍵。
+- **新增壓測工具與驗證結果**：
+  - `node tools/state-test.mjs`：**PASS: [belote] 1000 games, 0 errors**（涵蓋 Classique/Coinche/TA/SA/Annonces/mandatoryOvertrumpSub、10% 重複 `reqId` 冪等、10% 舊 `seq` 亂序丟棄、5% 斷線重連 `controllerEpoch` 切換、每 5 步純 JSON 往返與資訊隔離、32 張／162 分守恆、每 100 局記憶體穩定）
+  - `node tools/offline.mjs`：重建完成
+  - `node --test tools/verify.mjs`：**17/17 PASS**
+  - `stability-lint.mjs C:\projects\webApp\belote`：**0 error(s), 0 warn(s)**
+  - `test-differential.mjs`：**PASS**（57,056 legalChecks, 0 mismatches）
+  - `test-properties.mjs`：**PASS**（puzzles=10, roundTrips=192, 0 leaks）
+  - `test-mutation.mjs`：**PASS**（12/12 mutants KILLED）
+  - `test-crypto-p2p.mjs`：**PASS**
+  - `test-e2e-edge.mjs`：**PASS**（0 errors）
+  - `calibrate-levels.mjs`：**PASS**（6/6 tactical regressions, strictly monotonic L1->L6, 0 illegal moves）
+- `[KNOWN_BUGS_CANDIDATE]` 負數觀戰席位遭位元遮罩 `& 3` 轉為合法座位外洩底牌 -> 過濾函式禁止寫 `viewerSeat & 3`（`-1 & 3 === 3` 會洩漏 3 號位手牌），一律改寫 `Number.isInteger(viewerSeat) && viewerSeat >= 0 && viewerSeat < playerCount ? viewerSeat : -1`。

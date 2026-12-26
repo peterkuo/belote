@@ -36,11 +36,12 @@
 
   function filterForSpectator(msg) {
     if (!msg || typeof msg !== 'object') return null;
-    if (root.MentalPoker && !root.MentalPoker.sanitizeForSpectator(msg)) return null;
+    if (msg.type === 'mp_card_key' && msg.scope !== 'public') return null;
     if (msg.type === 'private_hand' || msg.type === 'mp_hand_private' ||
         msg.type === 'mp_key_handover' || msg.type === 'mp_stock_key') {
       return null;
     }
+    if (root.MentalPoker && !root.MentalPoker.sanitizeForSpectator(msg)) return null;
     if (msg.type === 'state_sync' && msg.state) {
       const st = msg.state;
       const isRoundEnd = st.phase === 'roundEnd' || st.phase === 'redeal';
@@ -50,16 +51,31 @@
           safeHands[s] = Array.isArray(st.hands[s]) ? st.hands[s].slice() : [];
         }
       }
-      const cloned = Object.assign({}, msg, {
-        state: Object.assign({}, st, {
-          hands: safeHands,
-          stock: isRoundEnd && Array.isArray(st.stock) ? st.stock.slice() : [],
-          handCounts: Array.isArray(st.handCounts)
-            ? st.handCounts.slice()
-            : [0, 1, 2, 3].map(s => (Array.isArray(st.hands) && Array.isArray(st.hands[s]) ? st.hands[s].length : 0))
-        })
+      const safeAnnonces = Array.isArray(st.annonces)
+        ? st.annonces.map((a, s) => {
+            if (!a) return null;
+            if (isRoundEnd) return Object.assign({}, a, { cards: Array.isArray(a.cards) ? a.cards.slice() : [] });
+            if (st.annonceResolved && st.annonceWinnerTeam === (s & 1)) {
+              return { kind: a.kind, value: a.value, total: a.total, highRank: a.highRank, isTrump: a.isTrump, cards: [] };
+            }
+            return null;
+          })
+        : [null, null, null, null];
+      const safeState = Object.assign({}, st, {
+        hands: safeHands,
+        stock: [],
+        stockCount: Array.isArray(st.stock) ? st.stock.length : (st.stockCount || 0),
+        handCounts: Array.isArray(st.handCounts)
+          ? st.handCounts.slice()
+          : [0, 1, 2, 3].map(s => (Array.isArray(st.hands) && Array.isArray(st.hands[s]) ? st.hands[s].length : 0)),
+        beloteOwner: st.beloteStage > 0 || isRoundEnd ? st.beloteOwner : null,
+        beloteSuit: st.beloteStage > 0 || isRoundEnd ? st.beloteSuit : null,
+        annonces: safeAnnonces
       });
-      return cloned;
+      delete safeState.seed;
+      delete safeState.initialDeal;
+      delete safeState.appliedReqIds;
+      return Object.assign({}, msg, { state: safeState });
     }
     return msg;
   }
@@ -83,6 +99,7 @@
       this.bc = null;
       this.ws = null;
       this.heartbeatTimer = null;
+      this.closeTimers = new Set();
       this.closed = false;
       this.seq = 0;
     }
@@ -279,7 +296,8 @@
             if (entry.role === 'spectator') {
               if (this.spectatorIds.size >= MAX_SPECTATORS) {
                 entry.send({ type: '_rejected', reason: 'spectator_full' });
-                setTimeout(() => pc.close(), 120);
+                const tid = setTimeout(() => { this.closeTimers.delete(tid); pc.close(); }, 120);
+                this.closeTimers.add(tid);
                 return;
               }
               this.spectatorIds.add(remoteId);
@@ -363,12 +381,15 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
+      for (const tid of this.closeTimers) clearTimeout(tid);
+      this.closeTimers.clear();
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }
       this.conns.clear();
       this.spectatorIds.clear();
+      this.seenMsgIds.clear();
       if (this.bc) { try { this.bc.close(); } catch { /* ignore */ } this.bc = null; }
       if (this.ws) { try { this.ws.close(); } catch { /* ignore */ } this.ws = null; }
     }
