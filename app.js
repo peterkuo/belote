@@ -208,8 +208,25 @@
     return true;
   }
 
-  function activeSeatName(seat) {
-    return t('seatName' + seat);
+  function activeSeatName(seat, opts) {
+    const base = t('seatName' + seat);
+    if (opts && opts.plain) return base;
+    if (p2pRole === 'spectator' || isCurtainActive()) return base;
+    const vSeat = state ? activeViewerSeat() : 0;
+    if (vSeat === seat && (playMode === 'solo' || isHumanSeat(seat))) {
+      return t('seatYouFmt', { name: base });
+    }
+    return base;
+  }
+
+  function teamLabel(team) {
+    if (playMode === 'solo' && p2pRole !== 'spectator' && !isCurtainActive()) {
+      return t(team === 0 ? 'teamNS' : 'teamEW');
+    }
+    const code = team === 0 ? 'NS' : 'EW';
+    const sA = team === 0 ? 0 : 1;
+    const sB = team === 0 ? 2 : 3;
+    return code + ' (' + activeSeatName(sA) + ' + ' + activeSeatName(sB) + ')';
   }
 
   function setActiveTab(tab) {
@@ -281,6 +298,11 @@
     }
     const selSort = $('sortBtn');
     if (selSort) selSort.textContent = t(prefs.sortMode === 'rank' ? 'sortRank' : 'sortSuit');
+    const resClose = $('resultCloseBtn');
+    if (resClose) {
+      resClose.setAttribute('aria-label', t('close'));
+      resClose.setAttribute('title', t('close'));
+    }
     renderCoincheDropdown();
     renderAll();
   }
@@ -717,7 +739,7 @@
     if (!state) return;
     const turnBanner = $('turnBanner');
     if (state.phase === 'redeal') turnBanner.textContent = t('redealLabel');
-    else if (state.phase === 'roundEnd') turnBanner.textContent = state.matchWinner != null ? t('matchWon', { team: state.matchWinner === 0 ? 'NS' : 'EW' }) : t(state.roundOutcome?.status === 'capot' ? 'capotLabel' : state.roundOutcome?.status === 'chute' ? 'chuteLabel' : state.roundOutcome?.status === 'litige' ? 'litigeLabel' : 'madeLabel');
+    else if (state.phase === 'roundEnd') turnBanner.textContent = state.matchWinner != null ? t('matchWon', { team: teamLabel(state.matchWinner) }) : t(state.roundOutcome?.status === 'capot' ? 'capotLabel' : state.roundOutcome?.status === 'chute' ? 'chuteLabel' : state.roundOutcome?.status === 'litige' ? 'litigeLabel' : 'madeLabel');
     else if (state.turn === activeViewerSeat()) turnBanner.textContent = t('yourTurn');
     else turnBanner.textContent = t('turnOf', { name: activeSeatName(state.turn) });
 
@@ -952,7 +974,7 @@
       cell.className = 'sb-cell ' + (team === 0 ? 'ns' : 'ew');
       const lbl = document.createElement('span');
       lbl.className = 'sb-label';
-      lbl.textContent = t(team === 0 ? 'teamNS' : 'teamEW');
+      lbl.textContent = teamLabel(team);
       const sc = document.createElement('strong');
       sc.className = 'sb-score';
       sc.textContent = String(state.scores[team]);
@@ -1080,6 +1102,7 @@
     const body = $('evalBody');
     if (!tag || !body || !state) return;
     tag.textContent = t(evalEnabled ? 'evalOn' : 'evalOff');
+    tag.setAttribute('aria-pressed', String(evalEnabled));
     tag.classList.toggle('on', evalEnabled);
     body.replaceChildren();
     if (!evalEnabled) {
@@ -1158,7 +1181,7 @@
       return;
     }
     $('resultHeadline').textContent = state.matchWinner != null
-      ? t('matchWon', { team: state.matchWinner === 0 ? 'NS' : 'EW' })
+      ? t('matchWon', { team: teamLabel(state.matchWinner) })
       : t(out.status === 'capot' ? 'capotLabel' : out.status === 'chute' ? 'chuteLabel' : out.status === 'litige' ? 'litigeLabel' : 'madeLabel');
     $('resultSub').textContent = BC.formatContractShort(state.contract) +
       ' · ' + t('tagTaker') + ': ' + activeSeatName(state.taker);
@@ -1167,8 +1190,8 @@
     if (state.cryptoVerified) cr.textContent = t('cryptoVerified');
 
     let breakdown =
-      'NS: ' + out.rawPoints[0] + (out.belotePoints[0] ? ' +B' + out.belotePoints[0] : '') + (out.annoncePoints[0] ? ' +A' + out.annoncePoints[0] : '') +
-      '  |  EW: ' + out.rawPoints[1] + (out.belotePoints[1] ? ' +B' + out.belotePoints[1] : '') + (out.annoncePoints[1] ? ' +A' + out.annoncePoints[1] : '');
+      teamLabel(0) + ': ' + out.rawPoints[0] + (out.belotePoints[0] ? ' +B' + out.belotePoints[0] : '') + (out.annoncePoints[0] ? ' +A' + out.annoncePoints[0] : '') +
+      '  |  ' + teamLabel(1) + ': ' + out.rawPoints[1] + (out.belotePoints[1] ? ' +B' + out.belotePoints[1] : '') + (out.annoncePoints[1] ? ' +A' + out.annoncePoints[1] : '');
     if (state.rules.allowAnnonces && state.annonceResolved && state.annonceWinnerTeam != null && state.annonces) {
       const parts = [];
       for (let s = 0; s < 4; s++) {
@@ -1185,7 +1208,7 @@
     for (let team = 0; team < 2; team++) {
       const box = document.createElement('div');
       box.className = 'rs-box ' + (team === 0 ? 'ns' : 'ew');
-      box.innerHTML = '<span>' + t(team === 0 ? 'teamNS' : 'teamEW') + '</span><strong>+' + out.deltas[team] + '</strong><small>Total: ' + state.scores[team] + '</small>';
+      box.innerHTML = '<span>' + teamLabel(team) + '</span><strong>+' + out.deltas[team] + '</strong><small>Total: ' + state.scores[team] + '</small>';
       scBox.append(box);
     }
 
@@ -1520,6 +1543,7 @@
     };
     $('evalToggleBtn').onclick = toggleEval;
     $('mqEvalBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('undoBtn').onclick = doUndo;
     $('mqUndoBtn').onclick = doUndo;
     $('redoBtn').onclick = doForward;
@@ -1627,6 +1651,7 @@
     // Result overlay buttons
     $('resultNextBtn').onclick = () => startNewRound(state.matchWinner == null);
     $('resultReplayBtn').onclick = () => { viewingReplay = true; renderResultOverlay(); renderActionButtons(); };
+    $('resultCloseBtn').onclick = () => { viewingReplay = true; renderResultOverlay(); renderActionButtons(); };
 
     // IO Record & Puzzles
     $('ioBtn').onclick = openIoDialog;

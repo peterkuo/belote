@@ -179,7 +179,7 @@
             <div id="seat0" class="self-meta team-ns">
               <div class="seat-chip self-chip">
                 <span class="team-dot ns" aria-hidden="true"></span>
-                <span class="seat-name" id="seat0Name">South</span>
+                <span class="seat-name" id="seat0Name">South (You)</span>
                 <span class="seat-role" id="seat0Role">Human</span>
                 <span class="seat-tag" id="seat0Tag" hidden></span>
                 <span class="seat-count" id="seat0Count" dir="ltr">5</span>
@@ -208,6 +208,7 @@
           <!-- End-of-Round Showdown Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close" title="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -299,7 +300,7 @@
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill status-toggle" aria-pressed="false">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to inspect recommended trump calls, Coinche odds, mandatory overtrump constraints, and expected point deltas.</p>

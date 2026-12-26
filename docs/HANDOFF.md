@@ -120,3 +120,15 @@ node -e "fetch('https://peterkuo.github.io/belote/version.js').then(r=>r.text())
   - `test-e2e-edge.mjs`：**PASS**（0 errors）
   - `calibrate-levels.mjs`：**PASS**（6/6 tactical regressions, strictly monotonic L1->L6, 0 illegal moves）
 - `[KNOWN_BUGS_CANDIDATE]` 負數觀戰席位遭位元遮罩 `& 3` 轉為合法座位外洩底牌 -> 過濾函式禁止寫 `viewerSeat & 3`（`-1 & 3 === 3` 會洩漏 3 號位手牌），一律改寫 `Number.isInteger(viewerSeat) && viewerSeat >= 0 && viewerSeat < playerCount ? viewerSeat : -1`。
+
+## UI／版面規範對齊（2026-12-27，對齊最新 `POKER-GAME-SPEC.md`）
+- **修改項目**：
+  1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**（[style.css](../style.css)）：改以 CSS Grid（`minmax(0, 1fr) minmax(308px, 344px)`）＋ `.workspace { display: contents }` 將 `.topbar` 收進右側欄最上方，左側牌桌從頂到底全高呈現，並於 `@media (min-width: 960px)` 後置規則以 `clamp()` 自適應放大手牌（`76–120px`）與墩牌／候選明牌（`64–104px`），維持 `1280×800` 經典／Coinche 皆 `0px` 溢出；手機 `390×844` 維持精簡頂列＋滿版牌桌＋底部 4 分頁與 `0px` 水平溢出（微調 `.card-btn` 疊距 `-15.5px` 消除手牌內微捲動）。
+  2. **18 語系一致標示玩家所屬方位**（[locales.js](../locales.js)、[app.js](../app.js)、[index.html](../index.html)）：全 18 語系補齊 `seatYouFmt` 與包含自身方位的 `teamNS`／`assistSeat0`（如 `南家（你）`、`South (You)`、`NS（南家（你）＋北家）`）；`activeSeatName()` 與 `teamLabel()` 在單人、同機傳玩與 P2P 視角動態標示 `(You)`／`（你）`（觀戰與防偷窺遮罩期間維持中性方位名），同步涵蓋牌桌座位、計分板、出牌紀錄、叫牌紀錄、斷門表、轉場提示與結算明細，並放寬 `#seat0Name` 與桌面 `.seat-name` 避免截字。
+  3. **消滅偽按鈕與結算彈窗 `×` 關閉鍵**（[index.html](../index.html)、[style.css](../style.css)、[app.js](../app.js)）：將評估面板右上角 `#evalStatusTag` 由 `<span>` 改為真正可點擊切換的 `<button aria-pressed>`（同步切換開關文字與 UI，手機熱區 `≥44px`）；結算覆蓋彈窗 `#roundResult` 補上低調 `#resultCloseBtn`（`×`，使用 `inset-inline-end` 支援 RTL、手機 `≥44px`）方便先關閉檢視殘餘牌面再決定下一步。
+  4. **Pointer-Events 防誤擋整理**（[style.css](../style.css)）：`belote` 非疊牌接龍類，仍補上 `.tc-slot.empty, .candidate-slot:empty, .seat-backs, svg.pcard-svg { pointer-events: none; }` 確保空槽與装飾 SVG 不阻擋互動。
+- **驗證結果（`v002`）**：
+  - `node tools/offline.mjs`：已重建 `offline.html`
+  - `node --test tools/verify.mjs`：**17/17 PASS**
+  - `stability-lint.mjs C:\projects\webApp\belote`：**0 error(s), 0 warn(s)**
+  - `node tools/test-e2e-edge.mjs`：**PASS**（新增桌機左側滿高對齊、右側欄 `308–344px`、自適應牌寬 `≥80px`、Coinche 桌布零溢出、`#evalStatusTag` 可點切換、第 8 題結算 `#resultCloseBtn` `×` 可關且明細含方位＋`You`、`en`/`zh-TW`/`de`/`ar` RTL 手機 `390×844` 全 4 分頁 `0px` 溢出與 `file:// offline.html`、`0 console error`）

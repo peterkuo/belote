@@ -61,13 +61,14 @@ const _baseEn = {
   "seatName1": "West",
   "seatName2": "North",
   "seatName3": "East",
+  "seatYouFmt": "{name} (You)",
   "roleHuman": "Human",
   "roleAI": "AI",
   "roleSpec": "Spec",
   "tagDealer": "DLR",
   "tagTaker": "TAKER",
   "tagBelote": "B+20",
-  "teamNS": "NS (You + North)",
+  "teamNS": "NS (South (You) + North)",
   "teamEW": "EW (West + East)",
   "tabTable": "Table",
   "tabTracker": "Tracker",
@@ -102,7 +103,7 @@ const _baseEn = {
   "assistPolicy": "Computer assist",
   "assistOff": "Off",
   "assistAll": "All players",
-  "assistSeat0": "South only",
+  "assistSeat0": "South (You) only",
   "p2pCryptoNote": "Host-dealt 257-bit SRA Mental Poker (32 cards) with post-round proof verification. AI seats run transparently on the host device.",
   "createRoom": "Create Room",
   "joinRoom": "Join",
@@ -271,9 +272,10 @@ const _overrides = {
     "undo": "↶ 悔棋", "forward": "↷ 前進", "evalBtn": "◎ 評估", "newRound": "↺ 新一局", "nextRound": "下一局",
     "reviewReplay": "復盤", "viewResult": "看結算", "modeMenu": "☰ 模式", "scoreboard": "累計計分板", "resetScores": "歸零",
     "scoreSolo": "單人戰績（本機保存）", "scoreMulti": "多人戰績（本機保存）",
-    "seatName0": "南（我）", "seatName1": "西", "seatName2": "北（搭檔）", "seatName3": "東",
+    "seatName0": "南家", "seatName1": "西家", "seatName2": "北家", "seatName3": "東家",
+    "seatYouFmt": "{name}（你）",
     "roleHuman": "真人", "roleAI": "電腦", "roleSpec": "觀戰", "tagDealer": "發牌", "tagTaker": "叫王", "tagBelote": "貝洛特+20",
-    "teamNS": "NS（我＋北）", "teamEW": "EW（西＋東）",
+    "teamNS": "NS（南家（你）＋北家）", "teamEW": "EW（西家＋東家）",
     "tabTable": "牌桌", "tabTracker": "記牌", "tabRecord": "紀錄", "tabEval": "評估",
     "candidateCard": "候選明牌", "bidRound1Title": "第一輪：要拿明牌定王嗎？", "bidRound2Title": "第二輪：自由選其他王牌？",
     "takeTrump": "拿牌定王", "passCall": "Pass", "coincheBidTitle": "Coinche 競叫加倍", "bidBtn": "叫分",
@@ -283,7 +285,7 @@ const _overrides = {
     "moveRecord": "出牌紀錄", "recordIO": "存／讀牌譜", "puzzles": "經典題庫", "evalTitle": "◎ 即時評估",
     "evalPrompt": "開啟「◎ 評估」查看推薦叫王／Coinche、強制超將限制與各合法牌期望得分差。",
     "tapReveal": "點擊掀開手牌", "undoRequestTitle": "悔棋請求", "accept": "同意", "decline": "拒絕",
-    "playMode": "對戰模式", "assistPolicy": "電腦輔助", "assistOff": "關閉", "assistAll": "全員", "assistSeat0": "僅南家",
+    "playMode": "對戰模式", "assistPolicy": "電腦輔助", "assistOff": "關閉", "assistAll": "全員", "assistSeat0": "僅南家（你）",
     "p2pCryptoNote": "房主公正 257-bit SRA 洗牌（32 張）並附局後驗牌證明。AI 座位由房主端透明代算。",
     "createRoom": "建立房間", "joinRoom": "加入", "spectate": "觀戰", "transportLabel": "連線方式",
     "transportWebrtc": "WebRTC（PeerJS 雲端）", "transportLocal": "同瀏覽器多分頁測試", "leaveToAi": "離開並交給 AI", "disconnect": "關閉房間",
@@ -361,9 +363,10 @@ const _overrides = {
     "undo": "↶ 悔棋", "forward": "↷ 前进", "evalBtn": "◎ 评估", "newRound": "↺ 新一局", "nextRound": "下一局",
     "reviewReplay": "复盘", "viewResult": "看结算", "modeMenu": "☰ 模式", "scoreboard": "累计计分板", "resetScores": "归零",
     "scoreSolo": "单人战绩（本地保存）", "scoreMulti": "多人战绩（本地保存）",
-    "seatName0": "南（我）", "seatName1": "西", "seatName2": "北（搭档）", "seatName3": "东",
+    "seatName0": "南家", "seatName1": "西家", "seatName2": "北家", "seatName3": "东家",
+    "seatYouFmt": "{name}（你）",
     "roleHuman": "真人", "roleAI": "电脑", "roleSpec": "观战", "tagDealer": "发牌", "tagTaker": "叫王", "tagBelote": "贝洛特+20",
-    "teamNS": "NS（我＋北）", "teamEW": "EW（西＋东）",
+    "teamNS": "NS（南家（你）＋北家）", "teamEW": "EW（西家＋东家）",
     "tabTable": "牌桌", "tabTracker": "记牌", "tabRecord": "记录", "tabEval": "评估",
     "candidateCard": "候选明牌", "bidRound1Title": "第一轮：拿明牌定王吗？", "bidRound2Title": "第二轮：自由选其他王牌？",
     "takeTrump": "拿牌定王", "passCall": "Pass", "coincheBidTitle": "Coinche 竞叫加倍", "bidBtn": "叫分",
@@ -372,7 +375,7 @@ const _overrides = {
     "trackerLegendTrump": "王牌", "trackerLegendPlayed": "已出", "trackerVoidsTitle": "各家断门", "trackerBidTitle": "叫牌记录",
     "moveRecord": "出牌记录", "recordIO": "存／读牌谱", "puzzles": "经典题库", "evalTitle": "◎ 即时评估",
     "tapReveal": "点击掀开手牌", "undoRequestTitle": "悔棋请求", "accept": "同意", "decline": "拒绝",
-    "playMode": "对战模式", "assistPolicy": "电脑辅助", "assistOff": "关闭", "assistAll": "全员", "assistSeat0": "仅南家",
+    "playMode": "对战模式", "assistPolicy": "电脑辅助", "assistOff": "关闭", "assistAll": "全员", "assistSeat0": "仅南家（你）",
     "createRoom": "创建房间", "joinRoom": "加入", "spectate": "观战", "ruleVariants": "变体规则",
     "presetClassique": "经典贝洛特", "presetCoinche": "Coinche 竞叫", "presetAnnonces": "+ 牌型宣告",
     "ruleTarget": "目标分数", "appearance": "外观与偏好", "feltTheme": "牌桌绒布", "fourColor": "四色花色",
@@ -396,6 +399,7 @@ const _overrides = {
     "bidRound1Title": "1er tour : Prendre la retourne ?", "bidRound2Title": "2e tour : Choisir un autre atout ?",
     "takeTrump": "Prendre", "passCall": "Passer", "candidateCard": "Retourne", "scoreboard": "Scores",
     "seatName0": "Sud", "seatName1": "Ouest", "seatName2": "Nord", "seatName3": "Est",
+    "seatYouFmt": "{name} (vous)", "teamNS": "NS (Sud (vous) + Nord)", "teamEW": "EO (Ouest + Est)", "assistSeat0": "Sud (vous) uniquement",
     "yourTurn": "À vous de jouer", "turnOf": "Tour de {name}", "leftPts": "Reste {n}/152",
     "helpRules": "Belote officielle FFB (32 cartes, 162 pts avec Dix de Der +10). Atout : V(20)>9(14)>A(11)>10(10)>R(4)>D(3). Belote-Rebelote (+20) toujours conservée même en chute.",
     "helpOvertrump": "Obligation de fournir et monter à l’atout. Si le partenaire est maître, aucune obligation de couper."
@@ -409,6 +413,8 @@ const _overrides = {
     "moreApps": "TaiOne の他のアプリを見る ↗", "feedbackLink": "不具合報告・ご提案",
     "undo": "↶ 戻す", "forward": "↷ 進む", "evalBtn": "◎ 評価", "newRound": "↺ 新規", "modeMenu": "☰ モード",
     "tabTable": "卓", "tabTracker": "記憶", "tabRecord": "記録", "tabEval": "評価",
+    "seatName0": "南家", "seatName1": "西家", "seatName2": "北家", "seatName3": "東家",
+    "seatYouFmt": "{name}（あなた）", "teamNS": "NS（南家（あなた）＋北家）", "teamEW": "EW（西家＋東家）", "assistSeat0": "南家（あなた）のみ",
     "takeTrump": "取る", "passCall": "パス", "play": "出す", "hint": "ヒント", "leftPts": "残り {n}/152"
   },
   "ko": {
@@ -419,6 +425,8 @@ const _overrides = {
     "fixedVersion": "이 HTML 파일은 온라인에서도 자동 업데이트되지 않습니다.",
     "moreApps": "TaiOne의 다른 앱 보기 ↗", "feedbackLink": "문제 신고 / 제안",
     "undo": "↶ 무르기", "forward": "↷ 앞으로", "evalBtn": "◎ 평가", "newRound": "↺ 새 판", "modeMenu": "☰ 모드",
+    "seatName0": "남", "seatName1": "서", "seatName2": "북", "seatName3": "동",
+    "seatYouFmt": "{name} (나)", "teamNS": "NS (남 (나) + 북)", "teamEW": "EW (서 + 동)", "assistSeat0": "남 (나)만",
     "tabTable": "테이블", "tabTracker": "카드표", "tabRecord": "기록", "tabEval": "평가"
   },
   "es": {
@@ -428,6 +436,8 @@ const _overrides = {
     "downloadHelp": "Guarda esta versión como archivo HTML sin conexión.",
     "fixedVersion": "Este archivo HTML nunca se actualiza automáticamente.",
     "moreApps": "Explorar otras apps de TaiOne ↗", "feedbackLink": "Informar error / Sugerencia",
+    "seatName0": "Sur", "seatName1": "Oeste", "seatName2": "Norte", "seatName3": "Este",
+    "seatYouFmt": "{name} (Tú)", "teamNS": "NS (Sur (Tú) + Norte)", "teamEW": "EO (Oeste + Este)", "assistSeat0": "Solo Sur (Tú)",
     "undo": "↶ Deshacer", "forward": "↷ Avanzar", "evalBtn": "◎ Eval", "newRound": "↺ Nueva", "modeMenu": "☰ Modo"
   },
   "pt": {
@@ -437,6 +447,8 @@ const _overrides = {
     "downloadHelp": "Salva a versão atual como arquivo HTML offline.",
     "fixedVersion": "Este arquivo HTML nunca se atualiza sozinho.",
     "moreApps": "Explorar outros apps de TaiOne ↗", "feedbackLink": "Reportar erro / Sugestão",
+    "seatName0": "Sul", "seatName1": "Oeste", "seatName2": "Norte", "seatName3": "Leste",
+    "seatYouFmt": "{name} (Você)", "teamNS": "NS (Sul (Você) + Norte)", "teamEW": "OL (Oeste + Leste)", "assistSeat0": "Somente Sul (Você)",
     "undo": "↶ Desfazer", "forward": "↷ Avançar", "evalBtn": "◎ Aval", "newRound": "↺ Nova", "modeMenu": "☰ Modo"
   },
   "de": {
@@ -446,6 +458,8 @@ const _overrides = {
     "downloadHelp": "Speichert die aktuelle Version als Offline-HTML-Datei.",
     "fixedVersion": "Diese HTML-Datei aktualisiert sich auch online nie selbst.",
     "moreApps": "Weitere Apps von TaiOne entdecken ↗", "feedbackLink": "Problem melden / Vorschlag",
+    "seatName0": "Süd", "seatName1": "West", "seatName2": "Nord", "seatName3": "Ost",
+    "seatYouFmt": "{name} (Du)", "teamNS": "NS (Süd (Du) + Nord)", "teamEW": "OW (West + Ost)", "assistSeat0": "Nur Süd (Du)",
     "undo": "↶ Zurück", "forward": "↷ Vor", "evalBtn": "◎ Bew.", "newRound": "↺ Neu", "modeMenu": "☰ Modus"
   },
   "it": {
@@ -455,6 +469,8 @@ const _overrides = {
     "downloadHelp": "Salva la versione corrente come file HTML offline.",
     "fixedVersion": "Questo file HTML non si aggiorna mai da solo.",
     "moreApps": "Scopri altre app di TaiOne ↗", "feedbackLink": "Segnala problema / Suggerimento",
+    "seatName0": "Sud", "seatName1": "Ovest", "seatName2": "Nord", "seatName3": "Est",
+    "seatYouFmt": "{name} (Tu)", "teamNS": "NS (Sud (Tu) + Nord)", "teamEW": "OE (Ovest + Est)", "assistSeat0": "Solo Sud (Tu)",
     "undo": "↶ Annulla", "forward": "↷ Avanti", "evalBtn": "◎ Val", "newRound": "↺ Nuova", "modeMenu": "☰ Modalità"
   },
   "ru": {
@@ -464,6 +480,8 @@ const _overrides = {
     "downloadHelp": "Сохраняет текущую версию как автономный HTML-файл.",
     "fixedVersion": "Этот HTML-файл никогда не обновляется сам.",
     "moreApps": "Другие приложения TaiOne ↗", "feedbackLink": "Сообщить об ошибке / Идея",
+    "seatName0": "Юг", "seatName1": "Запад", "seatName2": "Север", "seatName3": "Восток",
+    "seatYouFmt": "{name} (Вы)", "teamNS": "ЮС (Юг (Вы) + Север)", "teamEW": "ЗВ (Запад + Восток)", "assistSeat0": "Только Юг (Вы)",
     "undo": "↶ Назад", "forward": "↷ Вперёд", "evalBtn": "◎ Оценка", "newRound": "↺ Новая", "modeMenu": "☰ Режим"
   },
   "tr": {
@@ -473,6 +491,8 @@ const _overrides = {
     "downloadHelp": "Geçerli sürümü çevrimdışı HTML dosyası olarak kaydeder.",
     "fixedVersion": "Bu HTML dosyası çevrimiçi olsa bile kendini güncellemez.",
     "moreApps": "TaiOne’un diğer uygulamaları ↗", "feedbackLink": "Sorun bildir / Öneri",
+    "seatName0": "Güney", "seatName1": "Batı", "seatName2": "Kuzey", "seatName3": "Doğu",
+    "seatYouFmt": "{name} (Sen)", "teamNS": "GK (Güney (Sen) + Kuzey)", "teamEW": "BD (Batı + Doğu)", "assistSeat0": "Yalnızca Güney (Sen)",
     "undo": "↶ Geri", "forward": "↷ İleri", "evalBtn": "◎ Değer", "newRound": "↺ Yeni", "modeMenu": "☰ Mod"
   },
   "ar": {
@@ -483,6 +503,8 @@ const _overrides = {
     "fixedVersion": "لا يتحدّث ملف HTML هذا تلقائيًا أبدًا.",
     "moreApps": "تصفح تطبيقات TaiOne الأخرى ↗", "feedbackLink": "إبلاغ عن مشكلة / اقتراح",
     "undo": "↶ تراجع", "forward": "↷ تقدّم", "evalBtn": "◎ تقييم", "newRound": "↺ جديد", "modeMenu": "☰ الوضع",
+    "seatName0": "الجنوب", "seatName1": "الغرب", "seatName2": "الشمال", "seatName3": "الشرق",
+    "seatYouFmt": "{name} (أنت)", "teamNS": "ج ش (الجنوب (أنت) + الشمال)", "teamEW": "غ ش (الغرب + الشرق)", "assistSeat0": "الجنوب (أنت) فقط",
     "tabTable": "الطاولة", "tabTracker": "البطاقات", "tabRecord": "السجل", "tabEval": "تقييم"
   },
   "hi": {
@@ -491,6 +513,8 @@ const _overrides = {
     "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट जांचें और इंस्टॉल करें” चुनें।",
     "downloadHelp": "वर्तमान संस्करण को ऑफ़लाइन HTML फ़ाइल के रूप में सहेजें।",
     "fixedVersion": "यह HTML फ़ाइल ऑनलाइन होने पर भी स्वतः अपडेट नहीं होती।",
+    "seatName0": "दक्षिण", "seatName1": "पश्चिम", "seatName2": "उत्तर", "seatName3": "पूर्व",
+    "seatYouFmt": "{name} (आप)", "teamNS": "NS (दक्षिण (आप) + उत्तर)", "teamEW": "EW (पश्चिम + पूर्व)", "assistSeat0": "केवल दक्षिण (आप)",
     "moreApps": "TaiOne के अन्य ऐप देखें ↗", "feedbackLink": "समस्या रिपोर्ट / सुझाव"
   },
   "bn": {
@@ -499,6 +523,8 @@ const _overrides = {
     "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট পরীক্ষা ও ইনস্টল করুন” নির্বাচন করুন।",
     "downloadHelp": "বর্তমান সংস্করণটি অফলাইন HTML ফাইল হিসেবে সংরক্ষণ করুন।",
     "fixedVersion": "এই HTML ফাইলটি অনলাইনেও নিজে থেকে আপডেট হয় না।",
+    "seatName0": "দক্ষিণ", "seatName1": "পশ্চিম", "seatName2": "উত্তর", "seatName3": "পূর্ব",
+    "seatYouFmt": "{name} (আপনি)", "teamNS": "NS (দক্ষিণ (আপনি) + উত্তর)", "teamEW": "EW (পশ্চিম + পূর্ব)", "assistSeat0": "শুধু দক্ষিণ (আপনি)",
     "moreApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗", "feedbackLink": "সমস্যা জানান / পরামর্শ"
   },
   "id": {
@@ -507,6 +533,8 @@ const _overrides = {
     "updates": "Untuk memperbarui aplikasi terpasang, pilih “Periksa dan pasang pembaruan”.",
     "downloadHelp": "Simpan versi saat ini sebagai file HTML luring.",
     "fixedVersion": "File HTML ini tidak pernah memperbarui diri secara otomatis.",
+    "seatName0": "Selatan", "seatName1": "Barat", "seatName2": "Utara", "seatName3": "Timur",
+    "seatYouFmt": "{name} (Anda)", "teamNS": "NS (Selatan (Anda) + Utara)", "teamEW": "BT (Barat + Timur)", "assistSeat0": "Hanya Selatan (Anda)",
     "moreApps": "Jelajahi aplikasi TaiOne lainnya ↗", "feedbackLink": "Laporkan masalah / Saran"
   },
   "vi": {
@@ -515,6 +543,8 @@ const _overrides = {
     "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”.",
     "downloadHelp": "Lưu phiên bản hiện tại thành tệp HTML ngoại tuyến.",
     "fixedVersion": "Tệp HTML này không bao giờ tự cập nhật.",
+    "seatName0": "Nam", "seatName1": "Tây", "seatName2": "Bắc", "seatName3": "Đông",
+    "seatYouFmt": "{name} (Bạn)", "teamNS": "NB (Nam (Bạn) + Bắc)", "teamEW": "TĐ (Tây + Đông)", "assistSeat0": "Chỉ Nam (Bạn)",
     "moreApps": "Khám phá ứng dụng khác của TaiOne ↗", "feedbackLink": "Báo lỗi / Góp ý"
   },
   "th": {
@@ -523,6 +553,8 @@ const _overrides = {
     "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งอัปเดต”",
     "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML แบบออฟไลน์",
     "fixedVersion": "ไฟล์ HTML นี้จะไม่อัปเดตตัวเองแม้ขณะออนไลน์",
+    "seatName0": "ใต้", "seatName1": "ตะวันตก", "seatName2": "เหนือ", "seatName3": "ตะวันออก",
+    "seatYouFmt": "{name} (คุณ)", "teamNS": "NS (ใต้ (คุณ) + เหนือ)", "teamEW": "EW (ตะวันตก + ตะวันออก)", "assistSeat0": "เฉพาะใต้ (คุณ)",
     "moreApps": "ดูแอปอื่นของ TaiOne ↗", "feedbackLink": "แจ้งปัญหา / ข้อเสนอแนะ"
   }
 };

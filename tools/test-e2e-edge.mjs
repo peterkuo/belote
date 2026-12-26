@@ -104,20 +104,47 @@ async function run() {
   await ws.send('Page.enable');
   await ws.send('Runtime.enable');
 
-  // 1. Desktop 1280x800 check
+  // 1. Desktop 1280x800 check (full-height left table, topbar in right sidebar, adaptive cards, compass seat labels)
   await ws.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await ws.send('Page.navigate', { url: baseUrl });
   await sleep(600);
-  const desk = await ev(ws, `({
-    title: document.title,
-    overflowX: document.documentElement.scrollWidth - window.innerWidth,
-    hasVersion: document.getElementById('version')?.textContent || '',
-    feedbackHref: document.getElementById('feedbackLink')?.getAttribute('href') || '',
-    progressText: document.getElementById('progressLabel')?.textContent || '',
-    handCount: document.querySelectorAll('#playerHand .card-btn').length,
-    matrixCells: document.querySelectorAll('#deckMatrix .dm-cell').length
-  })`);
+  const desk = await ev(ws, `(() => {
+    const tRect = document.querySelector('.pane-table').getBoundingClientRect();
+    const topRect = document.querySelector('.topbar').getBoundingClientRect();
+    const sideRect = document.getElementById('paneSide').getBoundingClientRect();
+    const felt = document.querySelector('.table-felt');
+    const cardBtn = document.querySelector('#playerHand .card-btn');
+    const cRect = cardBtn ? cardBtn.getBoundingClientRect() : { width: 0 };
+    return {
+      title: document.title,
+      overflowX: document.documentElement.scrollWidth - window.innerWidth,
+      tableTopDiff: Math.abs(tRect.top - topRect.top),
+      tableBottomDiff: Math.abs(tRect.bottom - sideRect.bottom),
+      tableHeight: Math.round(tRect.height),
+      topbarInRight: topRect.left >= tRect.right - 2,
+      sideWidth: Math.round(sideRect.width),
+      feltOverflowY: felt.scrollHeight - felt.clientHeight,
+      feltOverflowX: felt.scrollWidth - felt.clientWidth,
+      cardW: Math.round(cRect.width),
+      seat0Text: document.getElementById('seat0Name')?.textContent || '',
+      sbNsText: document.querySelector('#scoreboardGrid .sb-cell.ns .sb-label')?.textContent || '',
+      hasVersion: document.getElementById('version')?.textContent || '',
+      feedbackHref: document.getElementById('feedbackLink')?.getAttribute('href') || '',
+      progressText: document.getElementById('progressLabel')?.textContent || '',
+      handCount: document.querySelectorAll('#playerHand .card-btn').length,
+      matrixCells: document.querySelectorAll('#deckMatrix .dm-cell').length
+    };
+  })()`);
   assert.equal(desk.overflowX, 0, 'Desktop horizontal overflow: ' + desk.overflowX);
+  assert.ok(desk.tableTopDiff <= 2, 'Left table top must align with right topbar top, diff=' + desk.tableTopDiff);
+  assert.ok(desk.tableBottomDiff <= 2, 'Left table bottom must align with right sidebar bottom, diff=' + desk.tableBottomDiff);
+  assert.ok(desk.tableHeight >= 760, 'Left table must span full desktop height, got ' + desk.tableHeight);
+  assert.equal(desk.topbarInRight, true, 'Topbar must be tucked into right sidebar on desktop >= 960px');
+  assert.ok(desk.sideWidth >= 308 && desk.sideWidth <= 344, 'Right sidebar width must be 308-344px, got ' + desk.sideWidth);
+  assert.ok(desk.feltOverflowY <= 2 && desk.feltOverflowX <= 2, `Table felt clipped on desktop: ovY=${desk.feltOverflowY} ovX=${desk.feltOverflowX}`);
+  assert.ok(desk.cardW >= 80, 'Desktop cards should scale adaptively >= 80px wide, got ' + desk.cardW);
+  assert.match(desk.seat0Text, /(?:South.*You|南家（你）)/i, 'Seat 0 must show compass + You: ' + desk.seat0Text);
+  assert.match(desk.sbNsText, /(?:South.*You|南家（你）)/i, 'Scoreboard NS must show compass + You: ' + desk.sbNsText);
   assert.match(desk.hasVersion, /^v\d{3,} by TaiOne$/);
   assert.match(desk.feedbackHref, /^https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=belote/);
   assert.match(desk.progressText, /^NS \d+ \/ \d+$/);
@@ -133,11 +160,26 @@ async function run() {
   assert.equal(pz1.cards, 5, 'Bid1 puzzle must show 5 cards');
   assert.equal(pz1.hasCand, true, 'Bid1 puzzle must display candidate turned trump');
 
-  // 2. Toggle Eval, open Share QR SVG, switch to Puzzles & load Puzzle 4 (forced overtrump), check trump pinned row!
+  // 2. Toggle Eval + verify #evalStatusTag pill is a real toggle <button> (no false affordance!)
+  const evalTagMeta = await ev(ws, `({ tag: document.getElementById('evalStatusTag').tagName, pressed: document.getElementById('evalStatusTag').getAttribute('aria-pressed'), text: document.getElementById('evalStatusTag').textContent })`);
+  assert.equal(evalTagMeta.tag, 'BUTTON', '#evalStatusTag must be a clickable <button>');
+  assert.equal(evalTagMeta.pressed, 'false');
   await ev(ws, `document.getElementById('evalToggleBtn').click()`);
   await sleep(120);
-  const evalOn = await ev(ws, `document.getElementById('evalToggleBtn').getAttribute('aria-pressed')`);
-  assert.equal(evalOn, 'true');
+  const evalOn = await ev(ws, `({ btn: document.getElementById('evalToggleBtn').getAttribute('aria-pressed'), pill: document.getElementById('evalStatusTag').getAttribute('aria-pressed'), pillText: document.getElementById('evalStatusTag').textContent })`);
+  assert.equal(evalOn.btn, 'true');
+  assert.equal(evalOn.pill, 'true');
+  assert.notEqual(evalOn.pillText, evalTagMeta.text, '#evalStatusTag text must update on toggle');
+  // Click the status pill itself to toggle OFF, then back ON
+  await ev(ws, `document.getElementById('evalStatusTag').click()`);
+  await sleep(80);
+  const evalPillOff = await ev(ws, `({ btn: document.getElementById('evalToggleBtn').getAttribute('aria-pressed'), pill: document.getElementById('evalStatusTag').getAttribute('aria-pressed'), pillText: document.getElementById('evalStatusTag').textContent })`);
+  assert.equal(evalPillOff.btn, 'false', 'Clicking #evalStatusTag must turn Eval OFF');
+  assert.equal(evalPillOff.pill, 'false');
+  assert.equal(evalPillOff.pillText, evalTagMeta.text);
+  await ev(ws, `document.getElementById('evalStatusTag').click()`);
+  await sleep(80);
+  assert.equal(await ev(ws, `document.getElementById('evalToggleBtn').getAttribute('aria-pressed')`), 'true', 'Clicking #evalStatusTag again must turn Eval ON');
 
   await ev(ws, `document.getElementById('shareBtn').click()`);
   await sleep(120);
@@ -172,17 +214,56 @@ async function run() {
   assert.ok(ioStat.length > 0, 'Record import must show status');
   await ev(ws, `document.getElementById('ioDialog').close()`);
 
-  // 4. Switch to Coinche mode via Mode dialog & verify 8-card deal + Coinche UI
+  // 4. Switch to Coinche mode via Mode dialog & verify 8-card deal + Coinche UI + zero felt overflow
   await ev(ws, `document.getElementById('modeBtn').click()`);
   await sleep(100);
   await ev(ws, `document.querySelector('#presetSegRow [data-preset="coinche"]').click(); document.getElementById('applyModeBtn').click();`);
   await sleep(250);
-  const coincheCheck = await ev(ws, `({
-    ruleTag: document.getElementById('ruleTag').textContent,
-    handCount: document.querySelectorAll('#playerHand .card-btn').length
-  })`);
+  const coincheCheck = await ev(ws, `(() => {
+    const felt = document.querySelector('.table-felt');
+    return {
+      ruleTag: document.getElementById('ruleTag').textContent,
+      handCount: document.querySelectorAll('#playerHand .card-btn').length,
+      feltOvY: felt.scrollHeight - felt.clientHeight,
+      feltOvX: felt.scrollWidth - felt.clientWidth
+    };
+  })()`);
   assert.match(coincheCheck.ruleTag, /Coinche/);
   assert.equal(coincheCheck.handCount, 8, 'Coinche mode must deal 8 cards directly');
+  assert.ok(coincheCheck.feltOvY <= 2 && coincheCheck.feltOvX <= 2, `Coinche felt overflow: ovY=${coincheCheck.feltOvY} ovX=${coincheCheck.feltOvX}`);
+
+  // 4b. Finish Puzzle 8 (2 tricks left) and verify #roundResult overlay × close button & seat labels
+  await ev(ws, `document.getElementById('puzzleBtn').click()`);
+  await sleep(80);
+  await ev(ws, `document.querySelectorAll('#puzzleList .puzzle-item')[7].querySelector('button').click()`);
+  await sleep(150);
+  let resShown = false;
+  for (let step = 0; step < 24; step++) {
+    resShown = await ev(ws, `!document.getElementById('roundResult').hidden`);
+    if (resShown) break;
+    await ev(ws, `(() => {
+      const legal = Array.from(document.querySelectorAll('#playerHand .card-btn:not(.illegal)'));
+      if (legal.length && !document.getElementById('actionBtn').disabled) {
+        legal[0].click();
+        legal[0].click();
+      }
+    })()`);
+    await sleep(360);
+  }
+  assert.equal(resShown, true, 'Puzzle 8 must reach #roundResult overlay');
+  const resMeta = await ev(ws, `({
+    closeVisible: getComputedStyle(document.getElementById('resultCloseBtn')).display !== 'none',
+    breakdown: document.getElementById('resultBreakdown').textContent,
+    nsBox: document.querySelector('#resultScores .rs-box.ns span')?.textContent || ''
+  })`);
+  assert.equal(resMeta.closeVisible, true, '#resultCloseBtn must be visible');
+  assert.match(resMeta.breakdown, /(?:South.*You|南家（你）)/i, 'Result breakdown must include player compass + You: ' + resMeta.breakdown);
+  assert.match(resMeta.nsBox, /(?:South.*You|南家（你）)/i, 'Result NS box must include player compass + You: ' + resMeta.nsBox);
+  await ev(ws, `document.getElementById('resultCloseBtn').click()`);
+  await sleep(100);
+  const afterResClose = await ev(ws, `({ hidden: document.getElementById('roundResult').hidden, actText: document.getElementById('actionBtn').textContent })`);
+  assert.equal(afterResClose.hidden, true, 'Clicking × on #roundResult must dismiss overlay to inspect table');
+  assert.match(afterResClose.actText, /(?:Result|看結算)/i, 'Action button must switch to Result after dismissing overlay');
 
   // 5. Switch Solo -> Pass & Play and verify anti-peek curtain renders upon turn switch
   await ev(ws, `document.getElementById('modeBtn').click(); document.querySelector('#modeSegRow [data-mode="local"]').click();`);
@@ -257,13 +338,30 @@ async function run() {
     assert.equal(ox, 0, `Mobile overflow on tab ${tab}: ${ox}px`);
   }
 
-  for (const lang of ['de', 'ar']) {
+  for (const lang of ['en', 'zh-TW', 'de', 'ar']) {
     await ev(ws, `{ const sel=document.getElementById('language'); sel.value='${lang}'; sel.dispatchEvent(new Event('change')); document.getElementById('tabTable').click(); }`);
     await sleep(120);
-    const check = await ev(ws, `({ dir: document.documentElement.dir, ox: document.documentElement.scrollWidth - window.innerWidth })`);
+    const check = await ev(ws, `({
+      dir: document.documentElement.dir,
+      ox: document.documentElement.scrollWidth - window.innerWidth,
+      seat0: document.getElementById('seat0Name')?.textContent || '',
+      sbNs: document.querySelector('#scoreboardGrid .sb-cell.ns .sb-label')?.textContent || ''
+    })`);
     if (lang === 'ar') assert.equal(check.dir, 'rtl');
+    if (lang === 'en') {
+      assert.equal(check.seat0, 'South (You)', 'en seat0 must be South (You), got ' + check.seat0);
+      assert.match(check.sbNs, /South \(You\)/, 'en scoreboard must include South (You), got ' + check.sbNs);
+    }
+    if (lang === 'zh-TW') {
+      assert.equal(check.seat0, '南家（你）', 'zh-TW seat0 must be 南家（你）, got ' + check.seat0);
+      assert.match(check.sbNs, /南家（你）/, 'zh-TW scoreboard must include 南家（你）, got ' + check.sbNs);
+    }
     assert.equal(check.ox, 0, `Mobile overflow in lang=${lang}: ${check.ox}px`);
   }
+  await ev(ws, `document.getElementById('tabEval').click();`);
+  await sleep(80);
+  const mobilePillH = await ev(ws, `Math.round(document.getElementById('evalStatusTag').getBoundingClientRect().height)`);
+  assert.ok(mobilePillH >= 44, 'Mobile #evalStatusTag height must be >= 44px, got ' + mobilePillH);
 
   // 7. file:// offline.html real open test
   const offlineUrl = pathToFileURL(resolve(appRoot, 'offline.html')).href;
